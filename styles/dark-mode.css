@@ -187,3 +187,16 @@
   background-color: #444;
   color: #ddd;
 }
+
+/* ========================================
+   MISSION SECTION BUTTONS DARK MODE
+   ======================================== */
+.dark .mission-section .secondary-button {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.dark .mission-section .secondary-button:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: #ffffff;
+}
