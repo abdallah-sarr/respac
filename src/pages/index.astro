@@ -325,8 +325,8 @@ const priorites = [
       <div class="section-head">
         <div>
           <p class="eyebrow">Partenaires</p>
-          <h2 id="partenaires-titre" class="section-title">Les institutions du secteur</h2>
-          <p>Les organismes publics et professionnels avec lesquels se construit le cinéma sénégalais.</p>
+          <h2 id="partenaires-titre" class="section-title">Ils accompagnent le réseau</h2>
+          <p>Institutions publiques, organisations professionnelles et partenaires internationaux du RESPAC.</p>
         </div>
       </div>
       <ul role="list" class="partners">
@@ -338,11 +338,13 @@ const priorites = [
                   <Image src={p.logo} alt="" width={240} height={120} fit="contain" densities={[1, 2]} />
                 ) : (
                   <span class="wordmark">
-                    <span class="flag-bar">
-                      <span />
-                      <span />
-                      <span />
-                    </span>
+                    {p.senegal && (
+                      <span class="flag-bar">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                    )}
                     {p.short}
                   </span>
                 )}
@@ -357,7 +359,7 @@ const priorites = [
                     p.name
                   )}
                 </h3>
-                <p>{p.role}</p>
+                {p.role && <p>{p.role}</p>}
                 {p.ref && (
                   <a href={p.ref.href} class="source-link">
                     {p.ref.label}
@@ -813,9 +815,9 @@ const priorites = [
   }
   .partner-logo :global(img) {
     position: absolute;
-    inset: 15% 12%;
+    inset: 10% 12%;
     width: 76%;
-    height: 70%;
+    height: 80%;
     object-fit: contain;
   }
   .wordmark {
@@ -823,9 +825,13 @@ const priorites = [
     justify-items: center;
     gap: 0.6rem;
     color: #141414;
+    padding-inline: var(--space-m);
     font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.5rem);
     font-weight: 600;
     letter-spacing: 0.04em;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
   }
   .wordmark .flag-bar {
     width: 64px;

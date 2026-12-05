@@ -1,45 +1,64 @@
 import type { ImageMetadata } from "astro";
+import atacs from "../assets/partners/atacs.jpg";
 import fepaci from "../assets/partners/fepaci.jpg";
 
 /**
- * Institutions et organisations du secteur.
- * Le rôle de chacune est décrit d'après les textes juridiques publiés sur le site ou sa propre présentation.
- * Aucune n'est présentée comme partenaire contractuel du RESPAC tant que ce partenariat n'est pas confirmé.
+ * Partenaires du RESPAC, repris de l'ancien site (section « Partenaires »).
+ * Sans logo exploitable, un partenaire s'affiche sous forme de nom stylisé (`short`).
  */
 export interface Partenaire {
   name: string;
   short?: string;
-  role: string;
+  role?: string;
   logo?: ImageMetadata;
   website?: string;
+  /** Institution sénégalaise : la vignette porte le liseré aux couleurs du drapeau. */
+  senegal?: boolean;
   ref?: { label: string; href: string };
 }
 
 export const partenaires: Partenaire[] = [
   {
-    name: "Ministère chargé de la Culture",
+    name: "Ministère de la Culture",
     short: "Culture",
+    senegal: true,
     role: "Tutelle du cinéma : délivre les autorisations de tournage et préside le comité de gestion du Fonds de promotion.",
     ref: { label: "Décret n° 2004-735, art. 3", href: "/textes-juridiques/decret-2004-735-autorisations-de-tournage#article-3" },
   },
   {
     name: "Direction de la Cinématographie",
     short: "Cinématographie",
+    senegal: true,
     role: "Administration du cinéma : supervise le registre public de la cinématographie et siège au comité de gestion du Fonds.",
     ref: { label: "Décret n° 2004-733", href: "/textes-juridiques/decret-2004-733-registre-public" },
   },
   {
-    name: "Fonds de promotion de l’industrie cinématographique et audiovisuelle",
-    short: "FOPICA",
-    role: "Concours financier de l’État à la production et à la coproduction de films, à la formation, à la promotion du cinéma national et à la rénovation des salles.",
-    website: "https://www.fopica.sn/",
-    ref: { label: "Décret n° 2004-736, art. 1er", href: "/textes-juridiques/decret-2004-736-fonds-de-promotion#article-premier" },
+    name: "Direction des Arts",
+    short: "Arts",
+    senegal: true,
+    role: "Direction du ministère de la Culture chargée des arts.",
+  },
+  {
+    name: "Association des techniciens de l’audiovisuel et du cinéma sénégalais",
+    short: "ATACS",
+    logo: atacs,
+    role: "Défend les intérêts des techniciens de l’audiovisuel et du cinéma sénégalais.",
+  },
+  {
+    name: "Ambassade de France au Sénégal",
+    short: "Ambassade de France",
+    role: "Représentation diplomatique de la France au Sénégal.",
+    website: "https://sn.ambafrance.org/",
   },
   {
     name: "Fédération panafricaine des cinéastes",
     short: "FEPACI",
-    role: "Organisation continentale qui fédère les cinéastes africains.",
     logo: fepaci,
+    role: "Organisation continentale qui fédère les cinéastes africains.",
     website: "https://fepaci.africa/",
+  },
+  {
+    name: "Confédération internationale des producteurs audiovisuels",
+    short: "Producteurs audiovisuels",
   },
 ];
