@@ -1,0 +1,83 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  /** Fil d'Ariane : liens parents de la page. */
+  crumbs?: { href: string; label: string }[];
+  /** Titre plus petit pour les intitulés longs (articles, textes de loi). */
+  long?: boolean;
+}
+const { eyebrow, title, lead, crumbs, long = false } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="container">
+    {
+      crumbs && crumbs.length > 0 && (
+        <nav aria-label="Fil d’Ariane" class="crumbs">
+          <ol role="list">
+            <li>
+              <a href="/">Accueil</a>
+            </li>
+            {crumbs.map((c) => (
+              <li>
+                <a href={c.href}>{c.label}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class:list={{ long }}>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--space-2xl) var(--space-2xl);
+    background:
+      radial-gradient(60rem 22rem at 100% 0%, color-mix(in srgb, var(--red) 12%, transparent), transparent 70%),
+      var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  h1 {
+    max-width: 20ch;
+    font-size: var(--step-5);
+  }
+  h1.long {
+    max-width: 38ch;
+    font-size: var(--step-3);
+  }
+  .lead {
+    max-width: 60ch;
+    margin-top: var(--space-m);
+  }
+  .crumbs {
+    margin-bottom: var(--space-l);
+    font-size: var(--step--1);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .crumbs li + li::before {
+    content: "/";
+    margin-right: 0.4rem;
+    color: var(--text-subtle);
+  }
+  .crumbs a {
+    color: var(--text-muted);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+</style>

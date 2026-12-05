@@ -1,0 +1,240 @@
+---
+import { Mail, MapPin, Send } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { contactSubjects as objets, site } from "../data/site";
+
+---
+
+<BaseLayout
+  title="Contact"
+  description={`Écrire au ${site.name} : adhésion, projet de tournage, presse, mise à jour d’une fiche membre.`}
+>
+  <PageHeader eyebrow="Contact" title="Écrire au RESPAC" lead="Adhésion, projet de tournage, presse ou simple question : le secrétariat vous répond." />
+
+  <section class="section-tight">
+    <div class="container layout">
+      <form class="card form" action="/api/contact" method="post" id="contact-form">
+        <div class="row">
+          <div class="field">
+            <label for="nom">Nom et prénom</label>
+            <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="email">Adresse e-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="200" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="societe">Société ou organisation <span class="opt">(facultatif)</span></label>
+            <input id="societe" name="societe" type="text" autocomplete="organization" maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="objet">Objet</label>
+            <select id="objet" name="objet" required>
+              {objets.map((o) => <option value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000"></textarea>
+        </div>
+        <!-- Champ piège pour les robots : laissé vide par les humains -->
+        <div class="trap" aria-hidden="true">
+          <label for="site_web">Ne pas remplir</label>
+          <input id="site_web" name="site_web" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <p class="privacy muted">
+          Vos informations servent uniquement à répondre à votre message. Elles ne sont ni publiées ni cédées.
+        </p>
+        <div class="submit">
+          <button type="submit" class="btn btn-primary">
+            <Send aria-hidden="true" /> Envoyer le message
+          </button>
+          <p class="status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <aside class="side">
+        <div class="card">
+          <h2 class="side-title">Par e-mail</h2>
+          <p class="line">
+            <Mail aria-hidden="true" />
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        </div>
+        <div class="card">
+          <h2 class="side-title">Siège</h2>
+          <p class="line">
+            <MapPin aria-hidden="true" />
+            <span>{site.address}</span>
+          </p>
+        </div>
+        <div class="card">
+          <h2 class="side-title">Vous tournez au Sénégal ?</h2>
+          <p class="muted">Démarches, dossier et redevance : consultez notre guide avant d’écrire.</p>
+          <a href="/tourner-au-senegal" class="link-arrow">Tourner au Sénégal</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact-form")!;
+  const status = form.querySelector<HTMLElement>(".status")!;
+  const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+
+  // Préremplit l'objet et le message depuis l'adresse : /contact?objet=membre&societe=…
+  const params = new URLSearchParams(location.search);
+  const objet = params.get("objet");
+  if (objet && form.objet.querySelector(`option[value="${CSS.escape(objet)}"]`)) form.objet.value = objet;
+  const societe = params.get("societe");
+  if (societe) form.societe.value = societe;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    status.className = "status";
+    status.textContent = "Envoi en cours…";
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      if (!res.ok) throw new Error(data.message);
+      form.reset();
+      status.className = "status ok";
+      status.textContent = data.message ?? "Merci, votre message a bien été envoyé.";
+    } catch (err) {
+      status.className = "status error";
+      status.textContent =
+        (err instanceof Error && err.message) || "L’envoi a échoué. Réessayez ou écrivez directement à respac@respac.sn.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .form {
+    gap: var(--space-l);
+    padding: var(--space-xl);
+  }
+  .row {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  label {
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+  .opt {
+    font-weight: 500;
+    color: var(--text-subtle);
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-m);
+    background: var(--bg);
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 160px;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--red);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 18%, transparent);
+  }
+  input:user-invalid,
+  textarea:user-invalid {
+    border-color: var(--accent);
+  }
+  .trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .privacy {
+    font-size: var(--step--1);
+  }
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+  }
+  .status {
+    font-weight: 600;
+  }
+  .status:empty {
+    display: none;
+  }
+  .status.ok {
+    color: var(--success);
+  }
+  .status.error {
+    color: var(--accent);
+  }
+  .side {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .side-title {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .line {
+    display: flex;
+    gap: 0.6rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .line :global(svg) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 0.2em;
+    color: var(--accent);
+  }
+
+  @media (min-width: 640px) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 340px;
+    }
+  }
+</style>

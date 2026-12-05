@@ -1,0 +1,293 @@
+---
+import { ArrowRight, ExternalLink, MapPin, Mail } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { site } from "../data/site";
+import { getMembres } from "../lib/content";
+
+const membres = await getMembres();
+
+const aps = {
+  name: "APS, 19 septembre 2023",
+  url: "https://aps.sn/le-rescap-souligne-lurgence-de-la-structuration-du-cinema-senegalais/",
+};
+
+const combats = [
+  {
+    title: "Défendre les entreprises, la création et l’emploi",
+    text: "Le réseau représente les sociétés de production sénégalaises et les métiers qu’elles font vivre.",
+  },
+  {
+    title: "Une meilleure gestion du FOPICA",
+    text: "Le Fonds de promotion de l’industrie cinématographique et audiovisuelle doit être géré plus efficacement au service des productions.",
+  },
+  {
+    title: "Des financements innovants",
+    text: "Fonds de garantie et crédit d’impôt pour compléter le financement public des films.",
+  },
+  {
+    title: "La formation du capital humain",
+    text: "Former techniciens, auteurs et producteurs pour professionnaliser le secteur.",
+  },
+  {
+    title: "Les quotas de films nationaux",
+    text: "Faire respecter la place des films sénégalais à l’écran.",
+  },
+  {
+    title: "La distribution",
+    text: "Permettre aux films produits au Sénégal de trouver leurs salles et leurs publics.",
+  },
+];
+
+const presse = [
+  {
+    media: "APS",
+    date: "19 septembre 2023",
+    title: "Le RESPAC souligne l’urgence de la structuration du cinéma sénégalais",
+    url: aps.url,
+  },
+  {
+    media: "Africiné",
+    title:
+      "Entretien avec le producteur sénégalais Oumar Sall : « L’urgence de toutes nos cinématographies en Afrique est une urgence de structuration »",
+    url: "https://www.africine.org/entretien/entretien-avec-le-producteur-senegalais-oumar-sall-lurgence-de-toutes-nos-cinematographies-en-afrique-est-une-urgence-de-structuration/16411",
+  },
+  {
+    media: "SenePlus",
+    title: "« Les sociétés de production n’ont même pas de statut »",
+    url: "https://www.seneplus.com/article/les-soci%C3%A9t%C3%A9s-de-production-nont-m%C3%AAme-pas-de-statut",
+  },
+];
+---
+
+<BaseLayout
+  title="Le réseau"
+  description={`Le ${site.name}, ${site.fullName} : mission, président, combats pour la structuration du cinéma et de l’audiovisuel au Sénégal.`}
+>
+  <PageHeader eyebrow="Le réseau" title="Le RESPAC" lead={`${site.fullName}.`} />
+
+  <section class="section">
+    <div class="container intro">
+      <div class="intro-text">
+        <h2 class="section-title">Des producteurs qui s’organisent</h2>
+        <div class="prose mt-l">
+          <p>
+            Le {site.name} réunit des sociétés sénégalaises de production audiovisuelle et cinématographique :
+            longs et courts métrages de fiction, documentaires, films publicitaires et production
+            exécutive de tournages étrangers. Il compte aujourd’hui <strong>{membres.length} entreprises membres</strong>.
+          </p>
+          <p>
+            Sa conviction : le cinéma sénégalais a besoin d’un secteur structuré pour durer. Le réseau défend les
+            entreprises de production, la création et l’emploi, et porte auprès des pouvoirs publics et des partenaires
+            financiers les réformes qu’il juge urgentes.
+          </p>
+        </div>
+        <p class="mt-l">
+          <a href={aps.url} class="source-link" rel="noopener" target="_blank">Source : {aps.name}</a>
+        </p>
+      </div>
+
+      <aside class="president card">
+        <p class="eyebrow">Présidence</p>
+        <p class="pres-name">{site.president}</p>
+        <p class="muted">
+          Président du {site.name}, producteur et directeur général de la société de production Cinekap, à Dakar.
+        </p>
+        <a href="/membres/cinekap" class="link-arrow mt-s">Voir la fiche de Cinekap <ArrowRight aria-hidden="true" /></a>
+        <hr />
+        <ul role="list" class="coords">
+          <li><MapPin aria-hidden="true" /> {site.address}</li>
+          <li><Mail aria-hidden="true" /> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="combats">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Plaidoyer</p>
+          <h2 id="combats" class="section-title">Ce que le réseau défend</h2>
+          <p>
+            Les chantiers prioritaires exposés par le {site.name} lors de sa rencontre avec les partenaires du secteur,
+            en septembre 2023.
+          </p>
+        </div>
+        <a href={aps.url} class="source-link" rel="noopener" target="_blank">Source : {aps.name}</a>
+      </div>
+      <ol role="list" class="combats">
+        {
+          combats.map((c, i) => (
+            <li class="card">
+              <span class="num">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{c.title}</h3>
+              <p class="muted">{c.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="presse">
+    <div class="container-narrow">
+      <p class="eyebrow">Dans la presse</p>
+      <h2 id="presse" class="section-title">Le RESPAC dans les médias</h2>
+      <ul role="list" class="press">
+        {
+          presse.map((p) => (
+            <li>
+              <a href={p.url} rel="noopener" target="_blank">
+                <span class="media">
+                  {p.media}
+                  {p.date && <span class="muted"> · {p.date}</span>}
+                </span>
+                <span class="press-title">{p.title}</span>
+                <ExternalLink aria-hidden="true" class="ext" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-tight section-alt">
+    <div class="container next">
+      <a href="/membres" class="card card-link">
+        <span class="eyebrow">Annuaire</span>
+        <strong>Les {membres.length} entreprises membres</strong>
+        <ArrowRight aria-hidden="true" />
+      </a>
+      <a href="/textes-juridiques" class="card card-link">
+        <span class="eyebrow">Cadre légal</span>
+        <strong>La loi de 2002 et ses décrets</strong>
+        <ArrowRight aria-hidden="true" />
+      </a>
+      <a href="/contact" class="card card-link">
+        <span class="eyebrow">Contact</span>
+        <strong>Écrire au secrétariat</strong>
+        <ArrowRight aria-hidden="true" />
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .president {
+    align-self: start;
+    gap: var(--space-xs);
+    padding: var(--space-xl);
+    border-top: 5px solid var(--red);
+  }
+  .pres-name {
+    font-size: var(--step-3);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .president hr {
+    margin-block: var(--space-m);
+  }
+  .coords {
+    display: grid;
+    gap: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .coords li {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .coords :global(svg) {
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    margin-top: 0.25em;
+    color: var(--accent);
+  }
+
+  .combats {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+  .num {
+    font-size: var(--step-2);
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .press {
+    margin-top: var(--space-xl);
+    border-top: 1px solid var(--border);
+  }
+  .press a {
+    position: relative;
+    display: grid;
+    gap: 0.3rem;
+    padding: var(--space-l) 2.5rem var(--space-l) 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .press a:hover .press-title {
+    color: var(--accent);
+  }
+  .media {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .press-title {
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.35;
+    transition: color 0.2s var(--ease);
+  }
+  .press :global(.ext) {
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    translate: 0 -50%;
+    color: var(--text-subtle);
+  }
+
+  .next {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+  .next a {
+    color: var(--text);
+    text-decoration: none;
+    gap: var(--space-2xs);
+  }
+  .next .eyebrow {
+    margin: 0;
+  }
+  .next strong {
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .next :global(svg) {
+    margin-top: var(--space-s);
+    color: var(--accent);
+  }
+
+  @media (min-width: 900px) {
+    .intro {
+      grid-template-columns: 1.6fr 1fr;
+    }
+  }
+</style>

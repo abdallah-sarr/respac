@@ -1,0 +1,340 @@
+---
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import { Globe, Mail, MapPin, Phone } from "@lucide/astro";
+import SocialIcon from "../../components/SocialIcon.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import LiteYouTube from "../../components/LiteYouTube.astro";
+import NewsCard from "../../components/NewsCard.astro";
+import { getActualites, getMembres, hasProfile, type Membre } from "../../lib/content";
+
+export const getStaticPaths = (async () => {
+  const membres = await getMembres();
+  return membres.filter(hasProfile).map((member) => ({ params: { id: member.id }, props: { member } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  member: Membre;
+}
+const { member } = Astro.props;
+const d = member.data;
+const news = (await getActualites()).filter((a) => a.data.members.includes(member.id));
+
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+const socials = [
+  { key: "facebook", label: "Facebook" },
+  { key: "instagram", label: "Instagram" },
+  { key: "linkedin", label: "LinkedIn" },
+  { key: "youtube", label: "YouTube" },
+] as const;
+const links = socials.flatMap((s) => (d.socials[s.key] ? [{ ...s, url: d.socials[s.key]! }] : []));
+const hasContact = d.address || d.phone || d.email || d.website || links.length;
+
+const description = d.description
+  ? d.description.split(/(?<=\.)\s/)[0]
+  : `${d.name}, membre du RESPAC.`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: d.name,
+  ...(d.description ? { description: d.description } : {}),
+  ...(d.website ? { url: d.website } : {}),
+  ...(d.email ? { email: d.email } : {}),
+  ...(d.phone ? { telephone: d.phone } : {}),
+  ...(d.address ? { address: d.address } : {}),
+  ...(d.representative ? { founder: { "@type": "Person", name: d.representative } } : {}),
+  sameAs: links.map((l) => l.url),
+  memberOf: { "@id": new URL("/#organisation", Astro.site).href },
+};
+---
+
+<BaseLayout title={d.name} description={description} jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow={d.activities.join(" · ") || "Membre du RESPAC"}
+    title={d.name}
+    lead={d.tagline}
+    crumbs={[{ href: "/membres", label: "Membres" }]}
+  >
+    {d.representative && <p class="rep">Représenté par <strong>{d.representative}</strong></p>}
+  </PageHeader>
+
+  <div class="container layout section-tight">
+    <div class="main">
+      {
+        d.description && (
+          <section aria-labelledby="presentation">
+            <h2 id="presentation" class="h">Présentation</h2>
+            <p class="desc">{d.description}</p>
+          </section>
+        )
+      }
+
+      {
+        d.productions.length > 0 && (
+          <section aria-labelledby="productions">
+            <h2 id="productions" class="h">Productions</h2>
+            <ul role="list" class="films">
+              {d.productions.map((p) => (
+                <li>
+                  <span class="year">{p.year ?? "—"}</span>
+                  <span class="film">
+                    <strong>{p.title}</strong>
+                    <span class="muted">{[p.role, p.director && `réalisation ${p.director}`].filter(Boolean).join(" · ")}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        d.videos.length > 0 && (
+          <section aria-labelledby="videos">
+            <h2 id="videos" class="h">Réalisations en vidéo</h2>
+            <div class="grid videos">
+              {d.videos.map((v) => (
+                <LiteYouTube id={v.youtube} title={v.title} credit={v.credit} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        news.length > 0 && (
+          <section aria-labelledby="actualites">
+            <h2 id="actualites" class="h">Dans l’actualité</h2>
+            <div class="grid">
+              {news.map((n) => (
+                <NewsCard item={n} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div>
+
+    <aside class="side">
+      {
+        d.logo && (
+          <div class="logo-tile">
+            <Image src={d.logo} alt={`Logo de ${d.name}`} width={320} height={160} fit="contain" densities={[1, 2]} />
+          </div>
+        )
+      }
+
+      {
+        hasContact && (
+          <section class="card" aria-labelledby="coordonnees">
+            <h2 id="coordonnees" class="side-title">Coordonnées</h2>
+            <ul role="list" class="contact">
+              {d.address && (
+                <li>
+                  <MapPin aria-hidden="true" />
+                  <span>{d.address}</span>
+                </li>
+              )}
+              {d.phone && (
+                <li>
+                  <Phone aria-hidden="true" />
+                  <a href={`tel:${d.phone.replace(/\s/g, "")}`}>{d.phone}</a>
+                </li>
+              )}
+              {d.email && (
+                <li>
+                  <Mail aria-hidden="true" />
+                  <a href={`mailto:${d.email}`}>{d.email}</a>
+                </li>
+              )}
+              {d.website && (
+                <li>
+                  <Globe aria-hidden="true" />
+                  <a href={d.website} rel="noopener" target="_blank">
+                    {host(d.website)}
+                  </a>
+                </li>
+              )}
+            </ul>
+            {links.length > 0 && (
+              <ul role="list" class="socials">
+                {links.map(({ key, label, url }) => (
+                  <li>
+                    <a href={url} rel="noopener" target="_blank" aria-label={`${d.name} sur ${label}`}>
+                      <SocialIcon name={key} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )
+      }
+
+      {
+        d.sources.length > 0 && (
+          <section class="sources" aria-labelledby="sources">
+            <h2 id="sources" class="side-title">Sources</h2>
+            <ul role="list">
+              {d.sources.map((s) => (
+                <li>
+                  <a href={s.url} class="source-link" rel="noopener" target="_blank">
+                    {s.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <p class="fix muted">
+        Une information à corriger ? <a href={`/contact?objet=membre&societe=${encodeURIComponent(d.name)}`}>Écrivez-nous</a>.
+      </p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .rep {
+    margin-top: var(--space-m);
+    color: var(--text-muted);
+  }
+  .rep strong {
+    color: var(--text);
+  }
+  .layout {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .main {
+    display: grid;
+    gap: var(--space-2xl);
+    min-width: 0;
+  }
+  .h {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-m);
+  }
+  .desc {
+    max-width: 68ch;
+    font-size: var(--step-1);
+    line-height: 1.65;
+  }
+  .films {
+    border-top: 1px solid var(--border);
+  }
+  .films li {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: var(--space-m);
+    padding-block: var(--space-s);
+    border-bottom: 1px solid var(--border);
+  }
+  .year {
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .film {
+    display: grid;
+  }
+  .film strong {
+    font-size: var(--step-1);
+    font-style: italic;
+  }
+  .film .muted {
+    font-size: var(--step--1);
+  }
+  .videos {
+    --min: 260px;
+  }
+
+  .side {
+    display: grid;
+    gap: var(--space-l);
+    align-content: start;
+  }
+  .logo-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2 / 1;
+    padding: 1.5rem 2rem;
+    border-radius: var(--radius-l);
+    background: var(--logo-tile);
+    border: 1px solid var(--border);
+  }
+  .logo-tile img {
+    position: absolute;
+    inset: 14% 12%;
+    width: 76%;
+    height: 72%;
+    object-fit: contain;
+  }
+  .side-title {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--space-xs);
+  }
+  .contact {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .contact li {
+    display: flex;
+    gap: 0.6rem;
+    overflow-wrap: anywhere;
+  }
+  .contact :global(svg) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 0.25em;
+    color: var(--accent);
+  }
+  .socials {
+    display: flex;
+    gap: var(--space-xs);
+    margin-top: var(--space-m);
+  }
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+  }
+  .socials a:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+  .socials :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .sources ul {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .fix {
+    font-size: var(--step--1);
+  }
+
+  @media (min-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 340px;
+    }
+    .side {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+</style>

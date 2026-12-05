@@ -1,66 +1,152 @@
 ---
+import { Image } from "astro:assets";
+import { Mail, MapPin } from "@lucide/astro";
+import logo from "../assets/brand/respac.png";
+import { mainNav, secondaryNav, site } from "../data/site";
+import { contentUpdatedAt, formatDate } from "../lib/format";
+
 const year = new Date().getFullYear();
 ---
 
-<footer class="footer-extended">
-  <div class="footer-grid">
-    <!-- Col 1: Présentation -->
-    <div>
-      <div class="footer-logo">
-        <span class="text-[#DAA520]">RES</span>PAC
-      </div>
-      <p class="footer-description">
-        Réseau des Entreprises Sénégalaises de Production Audiovisuelle et
-        Cinématographique. Nous fédérons, accompagnons et promouvons les acteurs
-        du secteur.
-      </p>
-    </div>
-    <!-- Col 2: Liens rapides -->
-    <div>
-      <h4 class="footer-title">Liens rapides</h4>
-      <ul class="footer-links">
-        <li><a href="/" class="footer-link">Accueil</a></li>
-        <li><a href="/presentation" class="footer-link">Présentation</a></li>
+<footer class="site-footer">
+  <div class="flag-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="container grid-footer">
+    <div class="about">
+      <Image src={logo} alt={site.name} width={150} height={46} />
+      <p>{site.fullName}.</p>
+      <ul role="list" class="contact">
         <li>
-          <a href="/tourner-senegal" class="footer-link">Tourner au Sénégal</a>
+          <MapPin aria-hidden="true" />
+          <span>{site.address}</span>
         </li>
         <li>
-          <a href="/industrie-economie" class="footer-link"
-            >Industrie & Économie</a
-          >
+          <Mail aria-hidden="true" />
+          <a href={`mailto:${site.email}`}>{site.email}</a>
         </li>
-        <li><a href="/actualites" class="footer-link">Actualités</a></li>
       </ul>
     </div>
-    <!-- Col 3: Coordonnées -->
-    <div>
-      <h4 class="footer-title">Coordonnées</h4>
-      <ul class="footer-links">
-        <li class="footer-link">contact@respac.sn</li>
-        <li class="footer-link">+221 00 000 00 00</li>
-        <li class="footer-link">Dakar, Sénégal</li>
+
+    <nav aria-label="Le site">
+      <h2>Le site</h2>
+      <ul role="list">
+        <li><a href="/">Accueil</a></li>
+        {
+          mainNav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
       </ul>
-    </div>
-    <!-- Col 4: Réseaux sociaux -->
-    <div>
-      <h4 class="footer-title">Suivez-nous</h4>
-      <div class="footer-social">
-        <a href="#" aria-label="Facebook">
-          <ion-icon name="logo-facebook"></ion-icon>
-        </a>
-        <a href="#" aria-label="Instagram">
-          <ion-icon name="logo-instagram"></ion-icon>
-        </a>
-        <a href="#" aria-label="Twitter">
-          <ion-icon name="logo-twitter"></ion-icon>
-        </a>
-        <a href="#" aria-label="YouTube">
-          <ion-icon name="logo-youtube"></ion-icon>
-        </a>
-      </div>
-    </div>
+    </nav>
+
+    <nav aria-label="Ressources">
+      <h2>Ressources</h2>
+      <ul role="list">
+        {
+          secondaryNav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+        <li><a href="/sitemap-index.xml">Plan du site (XML)</a></li>
+      </ul>
+    </nav>
   </div>
-  <div class="footer-copyright">
-    © <span id="currentYear">{year}</span> RESPAC. Tous droits réservés.
+
+  <div class="container bottom">
+    <p>© {year} {site.name}. Tous droits réservés.</p>
+    <p>Données mises à jour le {formatDate(contentUpdatedAt)} · Sources citées sur chaque page.</p>
   </div>
 </footer>
+
+<style>
+  .site-footer {
+    --text: #f3f2f0;
+    --text-muted: #a9a6a1;
+    --border: #2c2c33;
+    margin-top: auto;
+    background: #0b0b0d;
+    color: var(--text);
+  }
+  .site-footer .flag-bar {
+    height: 5px;
+    gap: 0;
+  }
+  .site-footer .flag-bar :global(span) {
+    border-radius: 0;
+  }
+  .grid-footer {
+    display: grid;
+    gap: var(--space-2xl) var(--space-xl);
+    padding-block: var(--space-2xl);
+    grid-template-columns: 1fr;
+  }
+  .about img {
+    width: 150px;
+    height: auto;
+  }
+  .about p {
+    margin-top: var(--space-m);
+    max-width: 36ch;
+    color: var(--text-muted);
+  }
+  .contact {
+    display: grid;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+  .contact li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    color: var(--text-muted);
+  }
+  .contact :global(svg) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 0.25em;
+    color: #ff4d55;
+  }
+  h2 {
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--space-m);
+  }
+  nav ul {
+    display: grid;
+    gap: 0.35rem;
+  }
+  a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  a:hover {
+    color: #ff4d55;
+    text-decoration: underline;
+  }
+  a:focus-visible {
+    outline-color: #8ab4ff;
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-xl);
+    padding-block: var(--space-l);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (min-width: 720px) {
+    .grid-footer {
+      grid-template-columns: 1.6fr 1fr 1fr;
+    }
+  }
+</style>

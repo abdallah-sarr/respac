@@ -1,0 +1,127 @@
+---
+import { Image } from "astro:assets";
+import { ArrowUpRight } from "@lucide/astro";
+import { hasProfile, type Membre } from "../lib/content";
+import { initials } from "../lib/format";
+
+interface Props {
+  member: Membre;
+  headingLevel?: "h2" | "h3";
+}
+const { member, headingLevel: H = "h3" } = Astro.props;
+const { name, representative, logo, tagline, activities, website } = member.data;
+const profile = hasProfile(member);
+const href = profile ? `/membres/${member.id}` : website;
+const external = !profile && Boolean(website);
+const search = [name, representative, tagline, ...activities].filter(Boolean).join(" ").toLocaleLowerCase("fr");
+---
+
+<article class:list={["card", "member", { "card-link": href }]} data-search={search}>
+  <div class:list={["tile", { empty: !logo }]} aria-hidden="true">
+    {
+      logo ? (
+        <Image src={logo} alt="" width={240} height={120} fit="contain" densities={[1, 2]} class="logo" />
+      ) : (
+        <span class="monogram">{initials(name)}</span>
+      )
+    }
+  </div>
+  <div class="body">
+    <H class="name">
+      {
+        href ? (
+          <a href={href} class="stretched" {...(external ? { rel: "noopener", target: "_blank" } : {})}>
+            {name}
+            {external && <ArrowUpRight class="ext" aria-label="(site externe)" />}
+          </a>
+        ) : (
+          name
+        )
+      }
+    </H>
+    {representative && <p class="rep">{representative}</p>}
+    {tagline && !activities.length && <p class="tagline">{tagline}</p>}
+    {
+      activities.length > 0 && (
+        <ul role="list" class="chip-list">
+          {activities.map((a) => (
+            <li class="chip">{a}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .member {
+    padding: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+  .tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2 / 1;
+    padding: 1.25rem 1.75rem;
+    background: var(--logo-tile);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    position: absolute;
+    inset: 16% 14%;
+    width: 72%;
+    height: 68%;
+    object-fit: contain;
+  }
+  .monogram {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    color: var(--accent);
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .tile.empty {
+    background:
+      repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--text) 3%, transparent) 10px 11px),
+      var(--surface);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: var(--space-l);
+  }
+  .name {
+    font-size: var(--step-1);
+  }
+  .name a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .name a:hover {
+    color: var(--accent);
+  }
+  .ext {
+    display: inline;
+    width: 0.9em;
+    height: 0.9em;
+    vertical-align: -0.05em;
+    color: var(--text-subtle);
+  }
+  .rep,
+  .tagline {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .chip-list {
+    margin-top: var(--space-xs);
+  }
+</style>

@@ -1,0 +1,50 @@
+- id: pathe-dakar
+  name: "Pathé Dakar"
+  city: "Dakar"
+  area: "Mermoz"
+  screens: 7
+  seats: 1394
+  opened: "Octobre 2022"
+  status: "ouverte"
+  note: "Multiplexe de 7 salles, de 126 à 396 fauteuils."
+  website: "https://www.pathe.sn/fr"
+  sources:
+    - { name: "Boxoffice Pro", url: "https://www.boxofficepro.fr/le-pathe-dakar-a-ouvert/" }
+
+- id: ccos
+  name: "Complexe cinématographique Ousmane Sembène (CCOS)"
+  city: "Dakar"
+  screens: 3
+  opened: "2018"
+  status: "ouverte"
+  note: "Complexe de trois salles construit par le groupe Saleh."
+  sources:
+    - { name: "Boxoffice Pro", url: "https://www.boxofficepro.fr/le-pathe-dakar-a-ouvert/" }
+    - { name: "IciCiné", url: "https://icicine.com/en/cities/dakar" }
+
+- id: seanema
+  name: "Seanema — cinéma du Sea Plaza"
+  city: "Dakar"
+  area: "Sea Plaza"
+  status: "ouverte"
+  sources:
+    - { name: "IciCiné", url: "https://icicine.com/en/countries/senegal" }
+
+- id: institut-francais-dakar
+  name: "Institut français du Sénégal"
+  city: "Dakar"
+  status: "ouverte"
+  note: "Salle de projection de l’Institut, lieu de séances et de festivals (Dakar Court)."
+  sources:
+    - { name: "IciCiné", url: "https://icicine.com/en/countries/senegal" }
+
+- id: canalolympia-teranga
+  name: "CanalOlympia Teranga"
+  city: "Dakar"
+  address: "55, avenue du Président Lamine Gueye"
+  seats: 300
+  opened: "Mai 2017"
+  status: "fermée"
+  note: "Salle polyvalente de 300 places près du Grand Théâtre, signalée comme définitivement fermée."
+  sources:
+    - { name: "IciCiné", url: "https://icicine.com/en/cinema/senegal/canal-olympia-teranga" }

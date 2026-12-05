@@ -1,0 +1,123 @@
+---
+import { ArrowRight, Scale, ScrollText } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import { getTextes } from "../../lib/content";
+import { formatDate, isoDate } from "../../lib/format";
+
+const textes = await getTextes();
+const [loi, ...decrets] = textes;
+---
+
+<BaseLayout
+  title="Textes juridiques"
+  description="Loi n° 2002-18 du 15 avril 2002 sur le cinéma et l’audiovisuel au Sénégal et ses cinq décrets d’application de 2004, en texte intégral."
+>
+  <PageHeader
+    eyebrow="Cadre légal"
+    title="Textes juridiques"
+    lead="La loi de 2002 qui organise la production, l’exploitation et la promotion cinématographiques et audiovisuelles au Sénégal, et ses décrets d’application, en texte intégral."
+  />
+
+  <section class="section-tight">
+    <div class="container">
+      {
+        loi && (
+          <article class="card card-link loi">
+            <span class="kind">
+              <Scale aria-hidden="true" /> {loi.data.number} · <time datetime={isoDate(loi.data.date)}>{formatDate(loi.data.date)}</time>
+            </span>
+            <h2>
+              <a href={`/textes-juridiques/${loi.id}`} class="stretched">
+                {loi.data.shortTitle}
+              </a>
+            </h2>
+            <p class="full muted">{loi.data.title}</p>
+            <p>{loi.data.summary}</p>
+            <span class="link-arrow">
+              Lire la loi <ArrowRight aria-hidden="true" />
+            </span>
+          </article>
+        )
+      }
+
+      <h2 class="h">Décrets d’application du 21 juin 2004</h2>
+      <ol role="list" class="grid decrets">
+        {
+          decrets.map((t) => (
+            <li class="card card-link">
+              <span class="kind">
+                <ScrollText aria-hidden="true" /> {t.data.number}
+              </span>
+              <h3>
+                <a href={`/textes-juridiques/${t.id}`} class="stretched">
+                  {t.data.shortTitle}
+                </a>
+              </h3>
+              <p class="muted">{t.data.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="note muted">
+        Textes reproduits d’après les documents transmis au RESPAC. Seule la publication au Journal officiel de la
+        République du Sénégal fait foi.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .loi {
+    gap: var(--space-s);
+    padding: var(--space-xl);
+    border-top: 5px solid var(--red);
+    background:
+      radial-gradient(40rem 16rem at 100% 0%, color-mix(in srgb, var(--red) 8%, transparent), transparent 70%),
+      var(--surface-raised);
+  }
+  .loi h2 {
+    font-size: var(--step-3);
+  }
+  .loi h2 a,
+  .decrets h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .full {
+    max-width: 75ch;
+    font-style: italic;
+  }
+  .loi > p:not(.full) {
+    max-width: 70ch;
+    font-size: var(--step-1);
+  }
+  .kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .kind :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .h {
+    margin-block: var(--space-2xl) var(--space-l);
+    font-size: var(--step-2);
+  }
+  .decrets {
+    --min: 320px;
+  }
+  .decrets h3 {
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+  .note {
+    margin-top: var(--space-2xl);
+    font-size: var(--step--1);
+  }
+</style>

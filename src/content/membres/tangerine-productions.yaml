@@ -1,0 +1,20 @@
+name: "Tangerine Productions"
+logo: "../../assets/members/tangerine-productions.png"
+tagline: "Bold African Cinema"
+description: >-
+  Société de production de films africains basée à Dakar. Tangerine découvre
+  et produit des cinéastes du continent, développe surtout des fictions
+  originales et propose des services de production éco-responsables.
+activities: ["Fiction", "Court métrage", "Services de production"]
+address: "Cité Mbakyou Faye, Dakar"
+website: "https://www.tangerine-prod.com/"
+socials:
+  facebook: "https://www.facebook.com/share/1MBeY7pWjS/"
+  instagram: "https://www.instagram.com/we_are_tangerine"
+productions:
+  - { title: "Timis", director: "Awa Moctar Gueye", role: "Court métrage, sélectionné à la 73e Berlinale" }
+  - { title: "Njulli", role: "Court métrage" }
+  - { title: "Don’t Wake the Sleeping Child", role: "Court métrage" }
+  - { title: "Tewere’s Laughter", role: "Court métrage" }
+sources:
+  - { name: "Tangerine Productions", url: "https://www.tangerine-prod.com/our-productions" }

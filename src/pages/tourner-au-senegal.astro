@@ -1,0 +1,247 @@
+---
+import { ArrowRight, Ban, BadgeCheck, CalendarClock, Clock, FileCheck, HandCoins, UsersRound } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import MemberCard from "../components/MemberCard.astro";
+import { getMembres } from "../lib/content";
+
+const decret = "/textes-juridiques/decret-2004-735-autorisations-de-tournage";
+const loi = "/textes-juridiques/loi-2002-18";
+
+// Sociétés membres qui déclarent une activité de production exécutive
+const executifs = (await getMembres()).filter((m) => m.data.activities.some((a) => /production exécutive|services de production/i.test(a)));
+
+const etapes = [
+  {
+    icon: CalendarClock,
+    title: "Déposer la demande un mois avant",
+    text: "La demande d’autorisation est adressée au ministre chargé de la cinématographie et de l’audiovisuel, au moins un mois avant le début des prises de vues.",
+    ref: { label: "Décret, art. 3", href: `${decret}#article-3` },
+  },
+  {
+    icon: FileCheck,
+    title: "Constituer le dossier",
+    text: "Identité et adresse du demandeur, deux exemplaires du scénario, synopsis, devis, dates, lieux et durée du tournage, fiche technique, liste des techniciens sénégalais engagés ou pressentis, liste des acteurs, CV du demandeur.",
+    ref: { label: "Décret, art. 4", href: `${decret}#article-4` },
+  },
+  {
+    icon: HandCoins,
+    title: "Payer la redevance (films étrangers)",
+    text: "Sauf dispense du ministre, 300 000 F CFA pour un long métrage et 150 000 F CFA pour un court métrage, versés au moins huit jours avant le tournage, au profit du Fonds de promotion de l’industrie cinématographique et audiovisuelle.",
+    ref: { label: "Décret, art. 7", href: `${decret}#article-7` },
+  },
+  {
+    icon: UsersRound,
+    title: "Engager au moins trois techniciens sénégalais",
+    text: "Toute équipe étrangère qui tourne au Sénégal s’adjoint au moins trois techniciens sénégalais titulaires de la carte professionnelle : réalisation, image, son, scripte, décoration, machinerie, électricité, maquillage-coiffure, administration ou production.",
+    ref: { label: "Décret, art. 8", href: `${decret}#article-8` },
+  },
+  {
+    icon: Clock,
+    title: "Tourner dans les douze mois",
+    text: "L’autorisation vaut douze mois à compter de sa signature. Au-delà, une prolongation est à demander, avec une redevance d’au moins la moitié de la somme payée.",
+    ref: { label: "Décret, art. 9", href: `${decret}#article-9` },
+  },
+];
+---
+
+<BaseLayout
+  title="Tourner au Sénégal"
+  description="Autorisation de tournage au Sénégal : démarches, dossier, redevance pour les films étrangers, techniciens sénégalais, durée de validité, d’après la loi n° 2002-18 et le décret n° 2004-735."
+>
+  <PageHeader
+    eyebrow="Production"
+    title="Tourner au Sénégal"
+    lead="Tout tournage d’œuvre cinématographique ou audiovisuelle au Sénégal est soumis à autorisation. Voici ce que prévoient les textes, étape par étape."
+  >
+    <p class="refs">
+      D’après la <a href={loi}>loi n° 2002-18</a> et le <a href={decret}>décret n° 2004-735</a>.
+    </p>
+  </PageHeader>
+
+  <section class="section-tight" aria-labelledby="etapes">
+    <div class="container">
+      <h2 id="etapes" class="h">Les étapes</h2>
+      <ol role="list" class="steps">
+        {
+          etapes.map(({ icon: Icon, title, text, ref }, i) => (
+            <li class="step">
+              <span class="step-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div class="card step-body">
+                <Icon aria-hidden="true" class="step-icon" />
+                <h3>{title}</h3>
+                <p class="muted">{text}</p>
+                <a href={ref.href} class="source-link">
+                  {ref.label}
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section-tight section-alt" aria-labelledby="regles">
+    <div class="container">
+      <h2 id="regles" class="h">À savoir</h2>
+      <div class="grid rules">
+        <div class="card">
+          <Ban aria-hidden="true" class="rule-icon" />
+          <h3>Zones soumises à restriction</h3>
+          <p class="muted">
+            L’autorisation ne peut être refusée que pour atteinte à l’ordre public et aux bonnes mœurs, ou pour des prises
+            de vues dans certaines zones :
+          </p>
+          <ul class="list">
+            <li>port autonome de Dakar et autres infrastructures portuaires ;</li>
+            <li>aéroports ;</li>
+            <li>zones militaires ;</li>
+            <li>sites classés au patrimoine mondial de l’humanité.</li>
+          </ul>
+          <a href={`${decret}#article-premier`} class="source-link">Décret, art. 1er</a>
+        </div>
+        <div class="card">
+          <BadgeCheck aria-hidden="true" class="rule-icon" />
+          <h3>Tournages non concernés</h3>
+          <p class="muted">
+            Les reportages réalisés par des journalistes à des fins d’information, et les films réalisés par les
+            ministères pour la promotion culturelle, technologique, touristique, économique ou l’attraction
+            d’investissements.
+          </p>
+          <a href={`${decret}#article-2`} class="source-link">Décret, art. 2</a>
+        </div>
+        <div class="card">
+          <FileCheck aria-hidden="true" class="rule-icon" />
+          <h3>Scénario et sanctions</h3>
+          <p class="muted">
+            Toute modification du scénario est soumise à l’autorisation du ministre. Tourner sans autorisation expose à la
+            confiscation des négatifs et à une amende de 3 à 10 millions de francs pour un long métrage, de 1 à 5 millions
+            pour un court métrage.
+          </p>
+          <p class="refs-inline">
+            <a href={`${decret}#article-5`} class="source-link">Décret, art. 5 et 6</a>
+            <a href={`${loi}#article-14`} class="source-link">Loi, art. 14</a>
+          </p>
+        </div>
+      </div>
+      <p class="caveat muted">
+        La loi n° 2002-18 (art. 5) fixe la redevance du long métrage étranger à 600 000 francs, le décret n° 2004-735
+        (art. 7) à 300 000 francs. Faites confirmer le montant applicable auprès du ministère chargé de la cinématographie.
+      </p>
+    </div>
+  </section>
+
+  {
+    executifs.length > 0 && (
+      <section class="section-tight" aria-labelledby="partenaires">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Trouver un partenaire</p>
+              <h2 id="partenaires" class="section-title">Membres en production exécutive</h2>
+              <p>Sociétés du réseau qui accompagnent les tournages, y compris étrangers, au Sénégal.</p>
+            </div>
+            <a href="/membres" class="link-arrow">
+              Tout l’annuaire <ArrowRight aria-hidden="true" />
+            </a>
+          </div>
+          <div class="grid partners">
+            {executifs.map((m) => (
+              <MemberCard member={m} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section-tight">
+    <div class="container-narrow text-center">
+      <h2 class="h">Un projet de tournage ?</h2>
+      <p class="muted">Le RESPAC peut vous orienter vers les sociétés de production de son réseau.</p>
+      <a href="/contact?objet=tournage" class="btn btn-primary mt-l">Contacter le RESPAC <ArrowRight aria-hidden="true" /></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .refs {
+    margin-top: var(--space-m);
+    color: var(--text-muted);
+  }
+  .h {
+    font-size: var(--step-3);
+    margin-bottom: var(--space-l);
+  }
+  .steps {
+    display: grid;
+    gap: var(--space-m);
+    counter-reset: step;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--space-m);
+    position: relative;
+  }
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 1.5rem;
+    top: 3rem;
+    bottom: calc(-1 * var(--space-m));
+    width: 2px;
+    margin-left: -1px;
+    background: var(--border);
+  }
+  .step-num {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font-weight: 800;
+    font-size: var(--step-1);
+    position: relative;
+  }
+  .step-body {
+    gap: var(--space-xs);
+  }
+  .step-body h3 {
+    font-size: var(--step-1);
+  }
+  :global(.step-icon),
+  :global(.rule-icon) {
+    width: 26px;
+    height: 26px;
+    color: var(--accent);
+  }
+  .rules {
+    --min: 300px;
+  }
+  .list {
+    padding-left: 1.2em;
+    color: var(--text-muted);
+  }
+  .list li::marker {
+    color: var(--accent);
+  }
+  .refs-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m);
+  }
+  .caveat {
+    margin-top: var(--space-l);
+    max-width: 80ch;
+    font-size: var(--step--1);
+  }
+  .partners {
+    --min: 260px;
+  }
+</style>

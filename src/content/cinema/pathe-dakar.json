@@ -1,0 +1,390 @@
+[
+  {
+    "id": "les-petites-nuits-du-slam-3-57111",
+    "title": "Les petites Nuits du Slam #3",
+    "slug": "les-petites-nuits-du-slam-3-57111",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "samson-et-dalila-54947",
+    "title": "SAMSON ET DALILA",
+    "slug": "samson-et-dalila-54947",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "violent-night-2-56916",
+    "title": "Violent Night 2",
+    "slug": "violent-night-2-56916",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "spider-man-brand-new-day-extended-version-57195",
+    "title": "Spider-Man Brand New Day Extended Version",
+    "slug": "spider-man-brand-new-day-extended-version-57195",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "asterix-le-royaume-de-nubie-57210",
+    "title": "Astérix – Le Royaume de Nubie",
+    "slug": "asterix-le-royaume-de-nubie-57210",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "congo-boy-56910",
+    "title": "Congo Boy",
+    "slug": "congo-boy-56910",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "la-fille-dans-les-nuages-56363",
+    "title": "La fille dans les nuages",
+    "slug": "la-fille-dans-les-nuages-56363",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "made-in-dakar-25-ans-de-mode-africaine-57159",
+    "title": "Made in Dakar, 25 ans de mode africaine",
+    "slug": "made-in-dakar-25-ans-de-mode-africaine-57159",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "l-afrique-berceau-de-l-humanite-des-civilisations-57165",
+    "title": "L'Afrique, berceau de l'humanité, des civilisations",
+    "slug": "l-afrique-berceau-de-l-humanite-des-civilisations-57165",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "billie-a-la-croisee-des-mondes-56912",
+    "title": "Billie à la croisée des mondes",
+    "slug": "billie-a-la-croisee-des-mondes-56912",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "mon-beau-pere-ma-belle-fille-et-moi-56911",
+    "title": "Mon beau-père, ma belle-fille et moi",
+    "slug": "mon-beau-pere-ma-belle-fille-et-moi-56911",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "paper-tiger-57079",
+    "title": "Paper Tiger",
+    "slug": "paper-tiger-57079",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "hunger-games-lever-de-soleil-sur-la-moisson-55706",
+    "title": "Hunger Games : Lever de soleil sur la moisson",
+    "slug": "hunger-games-lever-de-soleil-sur-la-moisson-55706",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "ebinto-56352",
+    "title": "Ebinto",
+    "slug": "ebinto-56352",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "comment-braquer-une-banque-54644",
+    "title": "Comment braquer une banque ?",
+    "slug": "comment-braquer-une-banque-54644",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "other-mommy-malfaisante-55683",
+    "title": "Other Mommy / Malfaisante",
+    "slug": "other-mommy-malfaisante-55683",
+    "status": "a-l-affiche"
+  },
+  {
+    "id": "memories-of-love-returned-57102",
+    "title": "Memories of Love Returned",
+    "slug": "memories-of-love-returned-57102",
+    "status": "prochainement",
+    "date": "2026-12-09"
+  },
+  {
+    "id": "changer-l-eau-des-fleurs-56917",
+    "title": "Changer l'eau des fleurs",
+    "slug": "changer-l-eau-des-fleurs-56917",
+    "status": "prochainement",
+    "date": "2026-12-11"
+  },
+  {
+    "id": "le-chat-chapeaute-56913",
+    "title": "Le chat chapeauté",
+    "slug": "le-chat-chapeaute-56913",
+    "status": "prochainement",
+    "date": "2026-12-11"
+  },
+  {
+    "id": "le-testament-56923",
+    "title": "Le Testament",
+    "slug": "le-testament-56923",
+    "status": "prochainement",
+    "date": "2026-12-11"
+  },
+  {
+    "id": "wildwood-la-prophetie-de-la-foret-56918",
+    "title": "Wildwood - La prophétie de la forêt",
+    "slug": "wildwood-la-prophetie-de-la-foret-56918",
+    "status": "prochainement",
+    "date": "2026-12-11"
+  },
+  {
+    "id": "le-lac-des-cygnes-opera-national-de-paris-54731",
+    "title": "Le Lac des Cygnes (Opéra national de Paris)",
+    "slug": "le-lac-des-cygnes-opera-national-de-paris-54731",
+    "status": "prochainement",
+    "date": "2026-12-13"
+  },
+  {
+    "id": "touki-bouki-57100",
+    "title": "Touki Bouki",
+    "slug": "touki-bouki-57100",
+    "status": "prochainement",
+    "date": "2026-12-16"
+  },
+  {
+    "id": "bike-life-57112",
+    "title": "Bike Life",
+    "slug": "bike-life-57112",
+    "status": "prochainement",
+    "date": "2026-12-17",
+    "preview": true
+  },
+  {
+    "id": "au-dela-des-mirages-57221",
+    "title": "Au-delà des mirages",
+    "slug": "au-dela-des-mirages-57221",
+    "status": "prochainement",
+    "date": "2026-12-18",
+    "preview": true
+  },
+  {
+    "id": "avengers-doomsday-56914",
+    "title": "Avengers : Doomsday",
+    "slug": "avengers-doomsday-56914",
+    "status": "prochainement",
+    "date": "2026-12-18",
+    "preview": true
+  },
+  {
+    "id": "dune-troisieme-partie-56915",
+    "title": "Dune : Troisième partie",
+    "slug": "dune-troisieme-partie-56915",
+    "status": "prochainement",
+    "date": "2026-12-18",
+    "preview": true
+  },
+  {
+    "id": "leo-le-chant-des-oceans-56920",
+    "title": "Léo, le chant des océans",
+    "slug": "leo-le-chant-des-oceans-56920",
+    "status": "prochainement",
+    "date": "2026-12-18"
+  },
+  {
+    "id": "angry-birds-3-la-grande-envolee-56905",
+    "title": "Angry Birds 3 - La grande envolée",
+    "slug": "angry-birds-3-la-grande-envolee-56905",
+    "status": "prochainement",
+    "date": "2026-12-25"
+  },
+  {
+    "id": "jumanji-bienvenue-dans-notre-monde-56904",
+    "title": "Jumanji : Bienvenue dans notre monde",
+    "slug": "jumanji-bienvenue-dans-notre-monde-56904",
+    "status": "prochainement",
+    "date": "2026-12-25"
+  },
+  {
+    "id": "i-play-rocky-56919",
+    "title": "I Play Rocky",
+    "slug": "i-play-rocky-56919",
+    "status": "prochainement",
+    "date": "2027-01-01"
+  },
+  {
+    "id": "la-go-de-yopougon-57229",
+    "title": "La Go de Yopougon",
+    "slug": "la-go-de-yopougon-57229",
+    "status": "prochainement",
+    "date": "2027-01-01"
+  },
+  {
+    "id": "tabloid-57230",
+    "title": "Tabloïd",
+    "slug": "tabloid-57230",
+    "status": "prochainement",
+    "date": "2027-01-08"
+  },
+  {
+    "id": "annee-zero-57238",
+    "title": "Année zéro",
+    "slug": "annee-zero-57238",
+    "status": "prochainement",
+    "date": "2027-01-15"
+  },
+  {
+    "id": "mona-57237",
+    "title": "Mona",
+    "slug": "mona-57237",
+    "status": "prochainement",
+    "date": "2027-01-15"
+  },
+  {
+    "id": "river-57239",
+    "title": "River",
+    "slug": "river-57239",
+    "status": "prochainement",
+    "date": "2027-01-22"
+  },
+  {
+    "id": "la-fanciulla-del-west-la-fille-du-far-west-54948",
+    "title": "La Fanciulla del West - La fille du Far-West",
+    "slug": "la-fanciulla-del-west-la-fille-du-far-west-54948",
+    "status": "prochainement",
+    "date": "2027-01-23"
+  },
+  {
+    "id": "7h40-ce-matin-la-57231",
+    "title": "7h40 ce matin-là",
+    "slug": "7h40-ce-matin-la-57231",
+    "status": "prochainement",
+    "date": "2027-01-27"
+  },
+  {
+    "id": "le-royaume-d-orisha-57240",
+    "title": "Le royaume d'Orïsha",
+    "slug": "le-royaume-d-orisha-57240",
+    "status": "prochainement",
+    "date": "2027-01-29"
+  },
+  {
+    "id": "la-bayadere-opera-national-de-paris-54732",
+    "title": "La Bayadère (Opéra national de Paris)",
+    "slug": "la-bayadere-opera-national-de-paris-54732",
+    "status": "prochainement",
+    "date": "2027-01-31"
+  },
+  {
+    "id": "l-age-de-glace-le-reveil-du-volcan-57241",
+    "title": "L'Âge de glace : le réveil du volcan",
+    "slug": "l-age-de-glace-le-reveil-du-volcan-57241",
+    "status": "prochainement",
+    "date": "2027-02-05"
+  },
+  {
+    "id": "reste-avec-moi-57233",
+    "title": "Reste avec moi",
+    "slug": "reste-avec-moi-57233",
+    "status": "prochainement",
+    "date": "2027-02-05"
+  },
+  {
+    "id": "somnambule-57232",
+    "title": "Somnambule",
+    "slug": "somnambule-57232",
+    "status": "prochainement",
+    "date": "2027-02-05"
+  },
+  {
+    "id": "twice-this-is-for-you-57242",
+    "title": "Twice: This Is For… You",
+    "slug": "twice-this-is-for-you-57242",
+    "status": "prochainement",
+    "date": "2027-02-05"
+  },
+  {
+    "id": "fantomas-le-nouveau-monde-57235",
+    "title": "Fantômas – Le nouveau monde",
+    "slug": "fantomas-le-nouveau-monde-57235",
+    "status": "prochainement",
+    "date": "2027-02-12"
+  },
+  {
+    "id": "melody-pour-un-ours-57234",
+    "title": "Melody pour un ours",
+    "slug": "melody-pour-un-ours-57234",
+    "status": "prochainement",
+    "date": "2027-02-12"
+  },
+  {
+    "id": "slayground-57243",
+    "title": "Slayground",
+    "slug": "slayground-57243",
+    "status": "prochainement",
+    "date": "2027-02-12"
+  },
+  {
+    "id": "the-rescue-57244",
+    "title": "The Rescue",
+    "slug": "the-rescue-57244",
+    "status": "prochainement",
+    "date": "2027-02-12"
+  },
+  {
+    "id": "la-guerre-des-etoiles-ressortie-57245",
+    "title": "La guerre des étoiles (ressortie)",
+    "slug": "la-guerre-des-etoiles-ressortie-57245",
+    "status": "prochainement",
+    "date": "2027-02-19"
+  },
+  {
+    "id": "le-clan-des-fairbank-57246",
+    "title": "Le clan des Fairbank",
+    "slug": "le-clan-des-fairbank-57246",
+    "status": "prochainement",
+    "date": "2027-02-19"
+  },
+  {
+    "id": "don-giovanni-54953",
+    "title": "Don Giovanni",
+    "slug": "don-giovanni-54953",
+    "status": "prochainement",
+    "date": "2027-02-23"
+  },
+  {
+    "id": "k-pop-les-debuts-57247",
+    "title": "K-Pop : Les débuts",
+    "slug": "k-pop-les-debuts-57247",
+    "status": "prochainement",
+    "date": "2027-02-26"
+  },
+  {
+    "id": "the-revenge-of-la-llorona-57236",
+    "title": "The Revenge of La Llorona",
+    "slug": "the-revenge-of-la-llorona-57236",
+    "status": "prochainement",
+    "date": "2027-02-26"
+  },
+  {
+    "id": "dao-56922",
+    "title": "Dao",
+    "slug": "dao-56922",
+    "status": "prochainement",
+    "date": "2027-03-05",
+    "note": "Film d’Alain Gomis, coproduit par Nafi Films (membre du RESPAC)"
+  },
+  {
+    "id": "notre-dame-de-paris-opera-national-de-paris-54733",
+    "title": "Notre-Dame de Paris (Opéra national de Paris)",
+    "slug": "notre-dame-de-paris-opera-national-de-paris-54733",
+    "status": "prochainement",
+    "date": "2027-03-14"
+  },
+  {
+    "id": "silent-night-54949",
+    "title": "Silent Night",
+    "slug": "silent-night-54949",
+    "status": "prochainement",
+    "date": "2027-03-20"
+  },
+  {
+    "id": "manon-54950",
+    "title": "Manon",
+    "slug": "manon-54950",
+    "status": "prochainement",
+    "date": "2027-04-03"
+  }
+]

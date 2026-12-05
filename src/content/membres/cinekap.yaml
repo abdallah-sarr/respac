@@ -1,0 +1,27 @@
+name: "Cinekap"
+representative: "Oumar Sall"
+logo: "../../assets/members/cinekap.png"
+tagline: "Production audiovisuelle et cinématographique"
+description: >-
+  Société de production audiovisuelle et cinématographique installée à Dakar,
+  dirigée par Oumar Sall, président du RESPAC. Cinekap accompagne des films
+  d’auteur du développement jusqu’à la distribution, assure la production
+  exécutive de tournages étrangers au Sénégal et anime Up Courts-Métrages, un
+  programme gratuit de formation aux métiers du cinéma.
+activities: ["Production", "Production exécutive", "Formation"]
+address: "Amitié III, rue KA 15, villa 4684, Dakar"
+phone: "+221 33 864 46 70"
+email: "cinekap@cinekap.com"
+website: "https://cinekap.com/"
+socials:
+  facebook: "https://www.facebook.com/share/ovFFuMNyw1eJmBYR/"
+  instagram: "https://www.instagram.com/cinekapgroup"
+  youtube: "https://www.youtube.com/channel/UCwYO8QaTBGSvbo7_3zznl4g"
+productions:
+  - { title: "Timpi Tampa", year: 2024, director: "Adama Bineta Sow", role: "Long métrage" }
+  - { title: "Kipou", year: 2021, director: "Abdoulaye Sow", role: "Court métrage" }
+  - { title: "Félicité", year: 2017, director: "Alain Gomis", role: "Long métrage" }
+  - { title: "Tey", year: 2012, director: "Alain Gomis", role: "Long métrage" }
+sources:
+  - { name: "Cinekap — productions", url: "https://cinekap.com/productions/" }
+  - { name: "APS, 19 septembre 2023", url: "https://aps.sn/le-rescap-souligne-lurgence-de-la-structuration-du-cinema-senegalais/" }

@@ -1,672 +1,658 @@
 ---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import { ArrowRight, CalendarDays, Clapperboard, Film, Scale } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import NewsCard from "../components/NewsCard.astro";
+import EventCard from "../components/EventCard.astro";
+import { site } from "../data/site";
+import { displayTitle, getActualites, getAgenda, getMembres, getTextes, hasProfile, patheFilmUrl } from "../lib/content";
+import { formatDate, formatRange, isoDate } from "../lib/format";
+
+const membres = await getMembres();
+const withLogo = membres.filter((m) => m.data.logo);
+const actualites = (await getActualites()).slice(0, 3);
+const { upcoming } = await getAgenda();
+const next = upcoming[0];
+const textes = await getTextes();
+
+const seances = await getCollection("seances");
+const sorties = seances
+  .filter((s) => s.data.status === "prochainement" && s.data.date)
+  .sort((a, b) => a.data.date!.getTime() - b.data.date!.getTime());
+const enVedette = sorties.find((s) => s.data.note);
+const prochaines = sorties.filter((s) => s !== enVedette).slice(0, 5);
+const aLAffiche = seances.filter((s) => s.data.status === "a-l-affiche").length;
+
+const stats = [
+  { value: membres.length, label: "entreprises membres", href: "/membres" },
+  { value: upcoming.length, label: "rendez-vous à venir", href: "/agenda" },
+  { value: textes.length, label: "textes de loi en ligne", href: "/textes-juridiques" },
+];
+
+const priorites = [
+  {
+    title: "Défendre les entreprises",
+    text: "Porter la voix des sociétés de production sénégalaises, de la création et de l’emploi du secteur.",
+  },
+  {
+    title: "Mieux gérer le FOPICA",
+    text: "Une gestion plus efficace du Fonds de promotion de l’industrie cinématographique et audiovisuelle.",
+  },
+  {
+    title: "Financer autrement",
+    text: "Des financements innovants pour la production : fonds de garantie, crédit d’impôt.",
+  },
+  {
+    title: "Former et diffuser",
+    text: "Former les talents, faire respecter les quotas de films nationaux et régler la question de la distribution.",
+  },
+];
 ---
 
-<BaseLayout title="RESPAC - Accueil" active="home" styles={["/styles/scroll-animations.css"]}>
-  <!-- SECTION: Présentation (Hero) -->
-  <section class="section-hero" aria-label="Présentation">
+<BaseLayout>
+  <!-- Héros -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Réseau des producteurs · Sénégal</p>
+        <h1>Le cinéma sénégalais se produit <span class="accent">ensemble.</span></h1>
+        <p class="lead">
+          Le {site.name} fédère les entreprises sénégalaises de production audiovisuelle et cinématographique pour
+          structurer le secteur, défendre ses métiers et faire circuler ses films.
+        </p>
+        <div class="cta">
+          <a href="/membres" class="btn btn-primary">Découvrir les membres <ArrowRight aria-hidden="true" /></a>
+          <a href="/le-respac" class="btn">Le réseau</a>
+        </div>
+        <ul role="list" class="stats">
+          {
+            stats.map((s) => (
+              <li>
+                <a href={s.href}>
+                  <strong>{s.value}</strong>
+                  <span>{s.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <aside class="hero-side" aria-label="À ne pas manquer">
+        {
+          next && (
+            <a href="/agenda" class="ticket">
+              <span class="ticket-label">
+                <CalendarDays aria-hidden="true" /> Prochain rendez-vous
+              </span>
+              <strong class="ticket-title">{next.data.title}</strong>
+              <span class="ticket-meta">
+                <time datetime={isoDate(next.data.start)}>{formatRange(next.data.start, next.data.end)}</time> ·{" "}
+                {next.data.city}
+              </span>
+              <span class="ticket-desc">{next.data.description}</span>
+            </a>
+          )
+        }
+        {
+          enVedette && (
+            <a href={patheFilmUrl(enVedette.data.slug)} class="ticket ticket-dark" rel="noopener" target="_blank">
+              <span class="ticket-label">
+                <Clapperboard aria-hidden="true" /> Bientôt au Pathé Dakar
+              </span>
+              <strong class="ticket-title">{displayTitle(enVedette.data.title)}</strong>
+              <span class="ticket-meta">
+                Sortie le <time datetime={isoDate(enVedette.data.date!)}>{formatDate(enVedette.data.date!)}</time>
+              </span>
+              <span class="ticket-desc">{enVedette.data.note}</span>
+            </a>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  <!-- Membres -->
+  <section class="section" aria-labelledby="membres-titre">
     <div class="container">
-      <h1>RESPAC</h1>
-      <p>
-        Réseau des Entreprises Sénégalaises de Production Audiovisuelle et
-        Cinématographique. Nous fédérons, accompagnons et promouvons les
-        acteurs du secteur.
-      </p>
-    </div>
-  </section>
-
-  <!-- SECTION: Mission -->
-  <section class="mission-section">
-    <div class="mission-text">
-      <h1 class="mission-title">Un espace qui vous représente</h1>
-      <p class="mission-description">
-        Le RESPAC soutient les entreprises sénégalaises dans la création, la
-        production et la valorisation de leurs projets audiovisuels et
-        cinématographiques.
-      </p>
-      <div class="mission-buttons">
-        <a href="/adherants" class="cta-button primary-button">
-          <ion-icon name="person-add-outline"></ion-icon>
-          Adhérer
-        </a>
-        <a href="#plus-info" class="secondary-button">
-          <ion-icon name="information-circle-outline"></ion-icon>
-          En savoir plus
-        </a>
-      </div>
-    </div>
-    <div class="mission-image">
-      <img
-        src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80"
-        alt="Vue aérienne de montagne - Paysage naturel aux tonalités dorées"
-      />
-    </div>
-  </section>
-
-  <!-- SECTION: Réseaux sociaux -->
-  <section class="social-section">
-    <div class="social-grid">
-      <a href="#" class="social-box">
-        <i class="fab fa-facebook-f social-icon facebook"></i>
-        <div class="social-info">
-          <span class="social-name">Facebook</span>
-          <span class="social-username">@respac.senegal</span>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Annuaire</p>
+          <h2 id="membres-titre" class="section-title">Les sociétés du réseau</h2>
+          <p>Fiction, documentaire, film publicitaire, production exécutive : les entreprises qui font le cinéma sénégalais.</p>
         </div>
-      </a>
-
-      <a href="#" class="social-box">
-        <i class="fab fa-instagram social-icon instagram"></i>
-        <div class="social-info">
-          <span class="social-name">Instagram</span>
-          <span class="social-username">@respac_sn</span>
-        </div>
-      </a>
-
-      <a href="#" class="social-box">
-        <i class="fab fa-twitter social-icon twitter"></i>
-        <div class="social-info">
-          <span class="social-name">Twitter</span>
-          <span class="social-username">@RESPAC_Senegal</span>
-        </div>
-      </a>
-
-      <a href="#" class="social-box">
-        <i class="fab fa-youtube social-icon youtube"></i>
-        <div class="social-info">
-          <span class="social-name">YouTube</span>
-          <span class="social-username">RESPAC Sénégal</span>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- SECTION: Actualités -->
-  <section class="news-section">
-    <h1 class="news-title section-title">Actualités</h1>
-    <div class="news-grid">
-      <article class="news-card">
-        <i class="fas fa-film news-icon"></i>
-        <h3 class="news-card-title">Festival du Film Africain</h3>
-        <p class="news-card-content">
-          Participation remarquée des membres du RESPAC au Festival
-          International du Film de Dakar.
-        </p>
-        <time class="news-card-date">15 décembre 2023</time>
-      </article>
-
-      <article class="news-card">
-        <i class="fas fa-handshake news-icon"></i>
-        <h3 class="news-card-title">Partenariat Stratégique</h3>
-        <p class="news-card-content">
-          Signature d'une convention de partenariat avec les distributeurs
-          internationaux.
-        </p>
-        <time class="news-card-date">10 décembre 2023</time>
-      </article>
-
-      <article class="news-card">
-        <i class="fas fa-graduation-cap news-icon"></i>
-        <h3 class="news-card-title">Formation Professionnelle</h3>
-        <p class="news-card-content">
-          Lancement du programme de formation en production audiovisuelle.
-        </p>
-        <time class="news-card-date">5 décembre 2023</time>
-      </article>
-
-      <article class="news-card">
-        <i class="fas fa-trophy news-icon"></i>
-        <h3 class="news-card-title">Prix d'Excellence</h3>
-        <p class="news-card-content">
-          Récompense internationale pour une production membre du RESPAC.
-        </p>
-        <time class="news-card-date">1 décembre 2023</time>
-      </article>
-    </div>
-    <div class="news-action">
-      <a href="#" class="cta-button">Voir plus d'actualités</a>
-    </div>
-  </section>
-
-  <!-- SECTION: Sorties de films -->
-  <section class="releases-section">
-    <div class="releases-header">
-      <h1 class="releases-title section-title">Sorties de films</h1>
-    </div>
-    <div class="releases-carousel">
-      <div class="carousel-container scrollbar-hide">
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de L'Écho du Sahel"
-          />
-          <div class="film-info">
-            <h3>L'Écho du Sahel</h3>
-            <time>Mars 2024</time>
-          </div>
-        </article>
-
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1486572788966-cfd3df1f5b42?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de Terres d'Espoir"
-          />
-          <div class="film-info">
-            <h3>Terres d'Espoir</h3>
-            <time>Avril 2024</time>
-          </div>
-        </article>
-
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de L'Héritage d'Ousmane"
-          />
-          <div class="film-info">
-            <h3>L'Héritage d'Ousmane</h3>
-            <time>Juin 2024</time>
-          </div>
-        </article>
-
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de Dakar Stories"
-          />
-          <div class="film-info">
-            <h3>Dakar Stories</h3>
-            <time>Juillet 2024</time>
-          </div>
-        </article>
-
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1522407183863-c0bf2256188c?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de Mémoires de Gorée"
-          />
-          <div class="film-info">
-            <h3>Mémoires de Gorée</h3>
-            <time>Octobre 2024</time>
-          </div>
-        </article>
-
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de Teranga"
-          />
-          <div class="film-info">
-            <h3>Teranga</h3>
-            <time>Novembre 2024</time>
-          </div>
-        </article>
-
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de La Route de Casamance"
-          />
-          <div class="film-info">
-            <h3>La Route de Casamance</h3>
-            <time>Décembre 2024</time>
-          </div>
-        </article>
-
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1436891620584-47fd0e565afb?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de Sous l'Arbre à Palabres"
-          />
-          <div class="film-info">
-            <h3>Sous l'Arbre à Palabres</h3>
-            <time>Janvier 2025</time>
-          </div>
-        </article>
-
-        <article class="sortie-film-card">
-          <img
-            src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=300&h=450&q=80"
-            alt="Affiche de Les Femmes de Ndande"
-          />
-          <div class="film-info">
-            <h3>Les Femmes de Ndande</h3>
-            <time>Février 2025</time>
-          </div>
-        </article>
+        <a href="/membres" class="link-arrow">Les {membres.length} membres <ArrowRight aria-hidden="true" /></a>
       </div>
-      <div class="releases-action">
-        <a href="#" class="cta-button">Voir plus de sorties en salle</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION: Festivals -->
-  <section class="bg-white py-16 px-6 md:px-20">
-    <h1 class="festival-title section-title">Festivals</h1>
-    <div class="festival-carousel">
-      <div class="festival-container scrollbar-hide">
-        <!-- Festival 1 -->
-        <article class="festival-card">
-          <div class="festival-media">
-            <picture>
-              <source
-                srcset="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=400&h=600&q=80&fm=webp"
-                type="image/webp"
-              />
-              <img
-                src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=400&h=600&q=80"
-                alt="Festival International du Film de Dakar"
-                class="festival-image"
-                loading="lazy"
-              />
-            </picture>
-          </div>
-          <div class="festival-content">
-            <div>
-              <h3 class="festival-name">
-                Festival International du Film de Dakar
-              </h3>
-              <time class="festival-date">15-20 Décembre 2023</time>
-              <p class="festival-description">
-                Le plus grand rassemblement du cinéma africain, présentant une
-                sélection des meilleurs films du continent et favorisant les
-                échanges entre professionnels du secteur audiovisuel.
-              </p>
-            </div>
-            <a href="#" class="cta-button">
-              <ion-icon name="information-circle-outline"></ion-icon>
-              En savoir plus
-            </a>
-          </div>
-        </article>
-
-        <!-- Festival 2 -->
-        <article class="festival-card">
-          <div class="festival-media">
-            <picture>
-              <source
-                srcset="
-                  https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?auto=format&fit=crop&w=450&q=70&fm=webp
-                "
-                type="image/webp"
-              />
-              <img
-                src="https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?auto=format&fit=crop&w=450&q=70"
-                alt="Festival des Films Documentaires"
-                class="festival-image"
-                loading="lazy"
-              />
-            </picture>
-          </div>
-          <div class="festival-content">
-            <div>
-              <h3 class="festival-name">Festival des Films Documentaires</h3>
-              <time class="festival-date">5-10 Janvier 2024</time>
-              <p class="festival-description">
-                Une sélection unique de documentaires qui met en lumière les
-                enjeux contemporains de l'Afrique et ouvre le dialogue sur les
-                défis sociétaux actuels.
-              </p>
-            </div>
-            <a href="#" class="cta-button">
-              <ion-icon name="information-circle-outline"></ion-icon>
-              En savoir plus
-            </a>
-          </div>
-        </article>
-
-        <!-- Festival 3 -->
-        <article class="festival-card">
-          <div class="festival-media">
-            <picture>
-              <source
-                srcset="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=400&h=600&q=80&fm=webp"
-                type="image/webp"
-              />
-              <img
-                src="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=400&h=600&q=80"
-                alt="Festival du Court Métrage"
-                class="festival-image"
-                loading="lazy"
-              />
-            </picture>
-          </div>
-          <div class="festival-content">
-            <div>
-              <h3 class="festival-name">Festival du Court Métrage</h3>
-              <time class="festival-date">20-25 Février 2024</time>
-              <p class="festival-description">
-                Une plateforme de découverte pour les nouveaux talents du
-                cinéma sénégalais, mettant en valeur la créativité et
-                l'innovation à travers le format court.
-              </p>
-            </div>
-            <a href="#" class="cta-button">
-              <ion-icon name="information-circle-outline"></ion-icon>
-              En savoir plus
-            </a>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION: Partenaires -->
-  <section class="partners-section">
-    <h1 class="partners-title section-title">Partenaires</h1>
-    <div class="partner-grid">
-      <div class="partner-card">
-        <img
-          src="https://www.culture.gouv.sn/wp-content/uploads/2020/08/d8a255eea8e44a70b6c0f2ef13330f82.base_.image_.jpg"
-          alt="Logo du Ministère de la Culture"
-          class="partner-logo"
-        />
-        <span class="partner-name">Ministère de la Culture</span>
-      </div>
-
-      <div class="partner-card">
-        <img
-          src="https://www.culture.gouv.sn/wp-content/uploads/2019/08/LOGO-MINISTERE-CC-D2-Copie-1-780x450.png"
-          alt="Logo de la Direction de la Cinématographie du Sénégal"
-          class="partner-logo"
-        />
-        <span class="partner-name"
-          >Direction de la Cinématographie du Sénégal</span
-        >
-      </div>
-
-      <div class="partner-card">
-        <img
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoRClc6EjG3HKhPU3HLvog_W94XKa-qa8S8g&s"
-          alt="Logo de la Direction des Arts (Sénégal)"
-          class="partner-logo"
-        />
-        <span class="partner-name">Direction des Arts (Sénégal)</span>
-      </div>
-
-      <div class="partner-card">
-        <img
-          src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1200,h=630,fit=crop,f=jpeg/YNq2L76aZOiRG4p8/atacs-logo-m5KngGEvPEIWgqwl.png"
-          alt="Logo de l'Association des Techniciens et Artistes du Cinéma du Sénégal"
-          class="partner-logo"
-        />
-        <span class="partner-name"
-          >Association des Techniciens et Artistes du Cinéma du Sénégal
-          (ATACS)</span
-        >
-      </div>
-
-      <div class="partner-card">
-        <img
-          src="https://www.senegel.org/images/organisation/ambassade_france.jpg"
-          alt="Logo de l'Ambassade de France au Sénégal"
-          class="partner-logo"
-        />
-        <span class="partner-name">Ambassade de France au Sénégal</span>
-      </div>
-
-      <div class="partner-card">
-        <img
-          src="https://fepaci.africa/images/FEPACI_Logo.png"
-          alt="Logo de la Fédération Pan-Africaine des Cinéastes"
-          class="partner-logo"
-        />
-        <span class="partner-name"
-          >Fédération Pan-Africaine des Cinéastes (FEPACI)</span
-        >
-      </div>
-
-      <div class="partner-card">
-        <img
-          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC02n5KULFgM2hYl_HbkEtBfbYgtdYlFq1XA&s"
-          alt="Logo de la Confédération Internationale des Producteurs Audiovisuels"
-          class="partner-logo"
-        />
-        <span class="partner-name"
-          >Confédération Internationale des Producteurs Audiovisuels</span
-        >
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION: Success Stories -->
-  <section class="success-stories-section section-alt" aria-label="Success Stories">
-    <div class="container">
-      <h2 class="section-title">Success Stories</h2>
-      <p class="section-description">Quelques chiffres sur les trophées et distinctions remportés par des sociétés membres du RESPAC.</p>
-
-      <div class="success-grid">
-        <article class="success-card">
-          <div class="success-icon" aria-hidden="true">
-            <ion-icon name="trophy-outline"></ion-icon>
-          </div>
-          <div class="success-value">30</div>
-          <div class="success-label">Trophées remportés</div>
-        </article>
-
-        <article class="success-card">
-          <div class="success-icon" aria-hidden="true">
-            <ion-icon name="globe-outline"></ion-icon>
-          </div>
-          <div class="success-value">18</div>
-          <div class="success-label">Distinctions internationales</div>
-        </article>
-
-        <article class="success-card">
-          <div class="success-icon" aria-hidden="true">
-            <ion-icon name="medal-outline"></ion-icon>
-          </div>
-          <div class="success-value">12</div>
-          <div class="success-label">Sociétés membres primées</div>
-        </article>
-
-        <article class="success-card">
-          <div class="success-icon" aria-hidden="true">
-            <ion-icon name="film-outline"></ion-icon>
-          </div>
-          <div class="success-value">45</div>
-          <div class="success-label">Sélections en festivals</div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION: Pourquoi devenir membre -->
-  <section class="member-benefits-section">
-    <div class="benefits-container">
-      <div class="benefits-content">
-        <!-- Colonne gauche -->
-        <div class="benefits-left">
-          <div class="benefits-header">
-            <h2 class="benefits-title section-title">
-              Pourquoi devenir membre ?
-            </h2>
-            <p class="benefits-description">
-              Rejoignez le RESPAC : formations, réseautage et accompagnement
-              pour vos projets audiovisuels.
-            </p>
-            <div class="cta-member">
-              <a href="/adherants" class="cta-button">
-                <ion-icon
-                  name="person-add-outline"
-                  aria-hidden="true"
-                ></ion-icon>
-                Je deviens membre
+      <ul role="list" class="logo-wall">
+        {
+          withLogo.map((m) => (
+            <li>
+              <a href={hasProfile(m) ? `/membres/${m.id}` : "/membres"} title={m.data.name}>
+                <Image src={m.data.logo!} alt={m.data.name} width={220} height={110} fit="contain" densities={[1, 2]} />
               </a>
-            </div>
-          </div>
+            </li>
+          ))
+        }
+        <li class="more">
+          <a href="/membres">
+            <strong>+{membres.length - withLogo.length}</strong>
+            <span>autres membres</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Mission -->
+  <section class="section section-alt" aria-labelledby="mission-titre">
+    <div class="container mission">
+      <div class="mission-intro">
+        <p class="eyebrow">Notre combat</p>
+        <h2 id="mission-titre" class="section-title">Structurer le secteur, c’est urgent.</h2>
+        <p class="lead">
+          Présidé par {site.president}, le {site.name} plaide pour une industrie du cinéma et de l’audiovisuel
+          organisée, financée et tournée vers ses publics.
+        </p>
+        <p class="mt-l">
+          <a
+            class="source-link"
+            href="https://aps.sn/le-rescap-souligne-lurgence-de-la-structuration-du-cinema-senegalais/"
+            rel="noopener"
+            target="_blank">Source : APS, 19 septembre 2023</a
+          >
+        </p>
+        <a href="/le-respac" class="btn mt-l">En savoir plus sur le réseau</a>
+      </div>
+      <ol role="list" class="priorities">
+        {
+          priorites.map((p, i) => (
+            <li>
+              <span class="num">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Actualités -->
+  <section class="section" aria-labelledby="actu-titre">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Actualités</p>
+          <h2 id="actu-titre" class="section-title">Le secteur en bref</h2>
+          <p>L’essentiel de l’actualité du cinéma sénégalais et africain, avec un lien vers chaque article d’origine.</p>
         </div>
-        <!-- Colonne droite -->
-        <div class="benefits-right">
-          <!-- Avantage 1 -->
-          <div class="benefit-card">
-            <ion-icon
-              name="school-outline"
-              class="benefit-icon"
-              aria-hidden="true"
-            ></ion-icon>
-            <h3 class="benefit-title">Formation &<br>Développement</h3>
-            <ul class="benefit-list">
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Ateliers pratiques</li>
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Mentorat personnel</li>
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Certifications tech</li>
-            </ul>
-          </div>
-          <!-- Avantage 2 -->
-          <div class="benefit-card">
-            <ion-icon
-              name="people-outline"
-              class="benefit-icon"
-              aria-hidden="true"
-            ></ion-icon>
-            <h3 class="benefit-title">Réseau &<br>Opportunités</h3>
-            <ul class="benefit-list">
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Accès festivals</li>
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Rencontres pro</li>
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Coproductions</li>
-            </ul>
-          </div>
-          <!-- Avantage 3 -->
-          <div class="benefit-card">
-            <ion-icon
-              name="briefcase-outline"
-              class="benefit-icon"
-              aria-hidden="true"
-            ></ion-icon>
-            <h3 class="benefit-title">Accompagnement<br>Professionnel</h3>
-            <ul class="benefit-list">
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Support production</li>
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Conseils juridiques</li>
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Aide distribution</li>
-            </ul>
-          </div>
-          <!-- Avantage 4 -->
-          <div class="benefit-card">
-            <ion-icon
-              name="megaphone-outline"
-              class="benefit-icon"
-              aria-hidden="true"
-            ></ion-icon>
-            <h3 class="benefit-title">Promotion &<br>Visibilité</h3>
-            <ul class="benefit-list">
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Marketing ciblé</li>
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Promotion globale</li>
-              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Relations presse</li>
-            </ul>
-          </div>
-        </div>
+        <a href="/actualites" class="link-arrow">Toutes les actualités <ArrowRight aria-hidden="true" /></a>
+      </div>
+      <div class="grid news-grid">
+        {actualites.map((a, i) => <NewsCard item={a} featured={i === 0} />)}
       </div>
     </div>
   </section>
 
-  <!-- SECTION: Contact -->
-  <section class="relative">
-    <div class="contact-card contact-overlap contact-card--dark">
-      <div class="contact-grid">
-        <!-- Colonne gauche: infos contact -->
-        <div class="contact-info">
+  <!-- Agenda + cinéma -->
+  <section class="section section-alt" aria-labelledby="agenda-titre">
+    <div class="container split">
+      <div>
+        <div class="section-head">
           <div>
-            <h2 class="contact-left-title">Contactez-nous</h2>
-            <p class="contact-left-desc">
-              Un projet, une question ou une proposition de partenariat ?
-              Notre équipe vous répond rapidement.
-            </p>
+            <p class="eyebrow">Agenda</p>
+            <h2 id="agenda-titre" class="section-title">À venir</h2>
           </div>
-          <div class="contact-list">
-            <a
-              href="https://wa.me/221000000000"
-              class="contact-item"
-              target="_blank"
-              rel="noopener"
-              aria-label="Nous contacter sur WhatsApp"
-            >
-              <ion-icon
-                name="logo-whatsapp"
-                class="contact-item-icon"
-                aria-hidden="true"
-              ></ion-icon>
-              <div>
-                <div class="contact-item-title">WhatsApp</div>
-                <div class="contact-item-sub">+221 00 000 00 00</div>
-              </div>
-            </a>
-            <a
-              href="tel:+221000000000"
-              class="contact-item"
-              aria-label="Nous appeler"
-            >
-              <ion-icon
-                name="call-outline"
-                class="contact-item-icon"
-                aria-hidden="true"
-              ></ion-icon>
-              <div>
-                <div class="contact-item-title">Appel</div>
-                <div class="contact-item-sub">+221 00 000 00 00</div>
-              </div>
-            </a>
-            <a
-              href="mailto:contact@respac.sn"
-              class="contact-item"
-              aria-label="Nous envoyer un email"
-            >
-              <ion-icon
-                name="mail-outline"
-                class="contact-item-icon"
-                aria-hidden="true"
-              ></ion-icon>
-              <div>
-                <div class="contact-item-title">Email</div>
-                <div class="contact-item-sub">contact@respac.sn</div>
-              </div>
-            </a>
-            <a
-              href="https://maps.google.com/?q=Dakar%2C+S%C3%A9n%C3%A9gal"
-              class="contact-item"
-              target="_blank"
-              rel="noopener"
-              aria-label="Notre localisation"
-            >
-              <ion-icon
-                name="location-outline"
-                class="contact-item-icon"
-                aria-hidden="true"
-              ></ion-icon>
-              <div>
-                <div class="contact-item-title">Localisation</div>
-                <div class="contact-item-sub">Dakar, Sénégal</div>
-              </div>
-            </a>
-          </div>
+          <a href="/agenda" class="link-arrow">Tout l’agenda <ArrowRight aria-hidden="true" /></a>
         </div>
-        <!-- Colonne droite: actions & horaires (formulaire retiré) -->
-        <div class="contact-actions">
-          <div class="contact-cta">
-            <p class="contact-cta-text">
-              Pour toute demande, proposition ou partenariat, contactez-nous
-              directement par email ou par téléphone. Notre équipe répond sous
-              48 heures.
-            </p>
-            <div class="contact-cta-buttons">
-              <a href="mailto:contact@respac.sn" class="cta-button">
-                <ion-icon name="mail-outline"></ion-icon>
-                Envoyer un email
-              </a>
-              <a href="tel:+221000000000" class="cta-button button-secondary">
-                <ion-icon name="call-outline"></ion-icon>
-                Appeler
-              </a>
-            </div>
-          </div>
+        <div class="stack">
+          {upcoming.slice(0, 4).map((e) => <EventCard event={e} compact />)}
+        </div>
+      </div>
 
-          <div class="contact-hours">
-            <h3 class="contact-hours-title">Horaires</h3>
-            <p class="contact-hours-list">Lundi — Vendredi: 09:00 — 17:00</p>
-            <p class="contact-hours-note">Fermé le week-end</p>
-          </div>
-        </div>
+      <div class="screen">
+        <p class="eyebrow">Au cinéma</p>
+        <h2 class="screen-title">Prochaines sorties au Pathé Dakar</h2>
+        <ol role="list" class="releases">
+          {
+            prochaines.map((s) => (
+              <li>
+                <time datetime={isoDate(s.data.date!)}>{formatDate(s.data.date!, { day: "numeric", month: "short" })}</time>
+                <a href={patheFilmUrl(s.data.slug)} rel="noopener" target="_blank">
+                  {displayTitle(s.data.title)}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="screen-foot">
+          <Film aria-hidden="true" />
+          {aLAffiche} films à l’affiche cette semaine.
+        </p>
+        <a href="/cinema" class="btn btn-light">Programme et salles</a>
       </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
+  <!-- Textes juridiques -->
+  <section class="section" aria-labelledby="textes-titre">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Cadre légal</p>
+          <h2 id="textes-titre" class="section-title">Les textes qui régissent le cinéma</h2>
+          <p>La loi de 2002 et ses cinq décrets d’application, en texte intégral et consultables article par article.</p>
+        </div>
+        <a href="/textes-juridiques" class="link-arrow">Tous les textes <ArrowRight aria-hidden="true" /></a>
+      </div>
+      <ol role="list" class="laws">
+        {
+          textes.map((t) => (
+            <li class="card card-link">
+              <span class="law-kind">
+                <Scale aria-hidden="true" /> {t.data.number}
+              </span>
+              <h3>
+                <a href={`/textes-juridiques/${t.id}`} class="stretched">
+                  {t.data.shortTitle}
+                </a>
+              </h3>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Appel au contact -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Une question, un projet de tournage, une adhésion ?</h2>
+          <p>Le secrétariat du {site.name} vous répond.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="/contact" class="btn btn-light">Nous écrire <ArrowRight aria-hidden="true" /></a>
+          <a href="/tourner-au-senegal" class="btn btn-ghost-light">Tourner au Sénégal</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  /* ---------- Héros ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--space-2xl) var(--space-3xl);
+    background:
+      radial-gradient(48rem 30rem at 90% 10%, color-mix(in srgb, var(--red) 16%, transparent), transparent 65%),
+      radial-gradient(30rem 20rem at 0% 100%, color-mix(in srgb, var(--flag-green) 8%, transparent), transparent 70%),
+      var(--bg);
+  }
+  .hero-grid {
+    display: grid;
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    max-width: 13ch;
+  }
+  .accent {
+    color: var(--accent);
+  }
+  .hero .lead {
+    max-width: 52ch;
+    margin-top: var(--space-l);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-xl);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-s);
+    margin-top: var(--space-2xl);
+    max-width: 560px;
+  }
+  .stats a {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--space-s);
+    border-top: 2px solid var(--border-strong);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s var(--ease);
+  }
+  .stats a:hover {
+    border-color: var(--red);
+  }
+  .stats strong {
+    font-size: var(--step-4);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .stats span {
+    margin-top: 0.35rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  .hero-side {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .ticket {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: var(--space-l) var(--space-l) var(--space-l) calc(var(--space-l) + 10px);
+    border-radius: var(--radius-l);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-m);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      transform 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
+  }
+  .ticket::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: var(--space-l);
+    bottom: var(--space-l);
+    width: 5px;
+    border-radius: 0 4px 4px 0;
+    background: var(--red);
+  }
+  .ticket:hover {
+    transform: translateY(-3px) rotate(-0.3deg);
+    box-shadow: var(--shadow-l);
+  }
+  .ticket-dark {
+    background: #111114;
+    border-color: #2a2a30;
+    color: #f3f2f0;
+    --text-muted: #a9a6a1;
+  }
+  .ticket-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .ticket-dark .ticket-label {
+    color: #ff4d55;
+  }
+  .ticket-label :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .ticket-title {
+    font-size: var(--step-1);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .ticket-meta {
+    font-weight: 700;
+  }
+  .ticket-desc {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  /* ---------- Mur de logos ---------- */
+  .logo-wall {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+    gap: var(--space-s);
+  }
+  .logo-wall a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-m);
+    background: var(--logo-tile);
+    border: 1px solid var(--border);
+    transition:
+      transform 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
+  }
+  .logo-wall a:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-m);
+  }
+  .logo-wall img {
+    position: absolute;
+    inset: 14% 12%;
+    width: 76%;
+    height: 72%;
+    object-fit: contain;
+  }
+  .more a {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    text-decoration: none;
+    align-content: center;
+    gap: 0.1rem;
+  }
+  .more strong {
+    font-size: var(--step-3);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .more span {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+
+  /* ---------- Mission ---------- */
+  .mission {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .priorities {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  .priorities li {
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+  }
+  .num {
+    display: block;
+    margin-bottom: var(--space-s);
+    font-size: var(--step-2);
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .priorities p {
+    margin-top: var(--space-xs);
+    color: var(--text-muted);
+  }
+
+  .news-grid {
+    --min: 300px;
+  }
+
+  /* ---------- Agenda + écran ---------- */
+  .split {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .split .section-head {
+    margin-bottom: var(--space-l);
+  }
+  .stack {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .screen {
+    align-self: start;
+    padding: var(--space-xl);
+    border-radius: var(--radius-l);
+    background:
+      radial-gradient(30rem 16rem at 50% -20%, rgb(229 9 20 / 0.35), transparent 70%),
+      #0b0b0d;
+    color: #f3f2f0;
+    box-shadow: var(--shadow-l);
+  }
+  .screen .eyebrow {
+    color: #ff4d55;
+  }
+  .screen-title {
+    font-size: var(--step-2);
+  }
+  .releases {
+    margin-block: var(--space-l);
+    border-top: 1px solid #2c2c33;
+  }
+  .releases li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: var(--space-s);
+    align-items: baseline;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid #2c2c33;
+  }
+  .releases time {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: #ff4d55;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .releases a {
+    color: #f3f2f0;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .releases a:hover {
+    text-decoration: underline;
+  }
+  .screen-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: var(--space-l);
+    color: #a9a6a1;
+    font-size: var(--step--1);
+  }
+  .screen-foot :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  /* ---------- Textes ---------- */
+  .laws {
+    display: grid;
+    gap: var(--space-s);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+  .laws .card {
+    gap: var(--space-xs);
+    padding: var(--space-l);
+  }
+  .law-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .law-kind :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+  .laws h3 {
+    font-size: var(--step-0);
+    line-height: 1.35;
+  }
+  .laws h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* ---------- Bandeau contact ---------- */
+  .cta-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding: var(--space-2xl) var(--space-xl);
+    border-radius: var(--radius-l);
+    background:
+      radial-gradient(40rem 20rem at 100% 0%, rgb(255 255 255 / 0.16), transparent 60%),
+      linear-gradient(135deg, var(--red), var(--red-strong));
+    color: #fff;
+  }
+  .cta-band h2 {
+    font-size: var(--step-3);
+    max-width: 22ch;
+  }
+  .cta-band p {
+    margin-top: var(--space-xs);
+    opacity: 0.9;
+  }
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+  .btn-ghost-light {
+    --btn-fg: #fff;
+    --btn-border: rgb(255 255 255 / 0.6);
+  }
+  .btn-ghost-light:hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .cta-band :global(:focus-visible) {
+    outline-color: #fff;
+  }
+
+  @media (min-width: 900px) {
+    .hero-grid {
+      grid-template-columns: 1.35fr 1fr;
+    }
+    .mission {
+      grid-template-columns: 1fr 1.4fr;
+      align-items: start;
+    }
+    .mission-intro {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+    .split {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+</style>

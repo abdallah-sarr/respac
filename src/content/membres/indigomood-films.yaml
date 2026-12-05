@@ -1,0 +1,23 @@
+name: "IndigoMood Films"
+representative: "Katy Léna Ndiaye"
+logo: "../../assets/members/indigomood-films.png"
+founded: 2013
+description: >-
+  Maison de production basée à Dakar, fondée en 2013 par la cinéaste et
+  productrice Katy Léna Ndiaye. Elle accompagne des projets documentaires, de
+  fiction et des films d’art, de l’idée à l’écran.
+activities: ["Documentaire", "Fiction", "Film d’art"]
+website: "https://www.indigomoodfilms.com/"
+socials:
+  facebook: "https://www.facebook.com/indigomoodfilms/"
+  instagram: "https://www.instagram.com/indigomoodfilms"
+  linkedin: "https://www.linkedin.com/in/katy-lena-ndiaye-6972b918"
+productions:
+  - { title: "Ce qui nous lie", director: "Katy Léna Ndiaye" }
+  - { title: "L’argent, la liberté, une histoire du franc CFA", director: "Katy Léna Ndiaye" }
+  - { title: "Chez jolie coiffure", director: "Rosine Mbakam" }
+  - { title: "Le Royaume", director: "Samira Hmouda" }
+  - { title: "Vaisseau fantôme", director: "Moïse Togo" }
+sources:
+  - { name: "IndigoMood Films — à propos", url: "https://www.indigomoodfilms.com/a-propos" }
+  - { name: "IndigoMood Films — nos films", url: "https://www.indigomoodfilms.com/nos-films" }

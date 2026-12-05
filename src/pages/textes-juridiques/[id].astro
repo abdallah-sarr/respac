@@ -1,0 +1,301 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render, type CollectionEntry } from "astro:content";
+import { ArrowLeft, ArrowRight, List, Printer } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import { getTextes } from "../../lib/content";
+import { formatDate, isoDate } from "../../lib/format";
+
+export const getStaticPaths = (async () => {
+  const textes = await getTextes();
+  return textes.map((texte, i) => ({
+    params: { id: texte.id },
+    props: { texte, prev: textes[i - 1], next: textes[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  texte: CollectionEntry<"textes">;
+  prev?: CollectionEntry<"textes">;
+  next?: CollectionEntry<"textes">;
+}
+const { texte, prev, next } = Astro.props;
+const { title, number, date, summary, kind } = texte.data;
+const { Content, headings } = await render(texte);
+
+/** Sommaire : parties (h2) et articles (h3), hors titres de définitions (h4). */
+const toc: { part: (typeof headings)[number]; items: typeof headings }[] = [];
+for (const h of headings) {
+  if (h.depth === 2) toc.push({ part: h, items: [] });
+  else if (h.depth === 3 && toc.length) toc[toc.length - 1]!.items.push(h);
+}
+const articles = headings.filter((h) => h.depth === 3 && /^Article/.test(h.text)).length;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Legislation",
+  name: title,
+  legislationIdentifier: number,
+  legislationDate: isoDate(date),
+  legislationType: kind === "loi" ? "Loi" : "Décret",
+  legislationJurisdiction: { "@type": "Country", name: "Sénégal" },
+  inLanguage: "fr",
+};
+---
+
+<BaseLayout title={`${number} · ${texte.data.shortTitle}`} description={summary} jsonLd={jsonLd}>
+  <PageHeader long eyebrow={`${number} · ${formatDate(date)}`} title={title} crumbs={[{ href: "/textes-juridiques", label: "Textes juridiques" }]}>
+    <p class="summary">{summary}</p>
+    <p class="tools no-print">
+      <span class="chip">{articles} articles</span>
+      <button type="button" class="btn btn-small print"><Printer aria-hidden="true" /> Imprimer</button>
+    </p>
+  </PageHeader>
+
+  <div class="container layout section-tight">
+    <nav class="toc no-print" aria-labelledby="toc-title">
+      <details open>
+        <summary id="toc-title"><List aria-hidden="true" /> Sommaire</summary>
+        <ol role="list">
+          {
+            toc.map(({ part, items }) => (
+              <li>
+                <a href={`#${part.slug}`} class="toc-part">
+                  {part.text}
+                </a>
+                {items.length > 0 && (
+                  <ol role="list" class="toc-items">
+                    {items.map((h) => (
+                      <li>
+                        <a href={`#${h.slug}`}>{h.text}</a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </details>
+    </nav>
+
+    <article class="prose law">
+      <Content />
+    </article>
+  </div>
+
+  <nav class="container pager no-print" aria-label="Textes voisins">
+    {
+      prev ? (
+        <a href={`/textes-juridiques/${prev.id}`} class="card card-link">
+          <span class="dir">
+            <ArrowLeft aria-hidden="true" /> Précédent
+          </span>
+          <strong>{prev.data.shortTitle}</strong>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next && (
+        <a href={`/textes-juridiques/${next.id}`} class="card card-link next">
+          <span class="dir">
+            Suivant <ArrowRight aria-hidden="true" />
+          </span>
+          <strong>{next.data.shortTitle}</strong>
+        </a>
+      )
+    }
+  </nav>
+</BaseLayout>
+
+<script>
+  document.querySelector(".print")?.addEventListener("click", () => print());
+
+  // Sur grand écran, le sommaire est toujours ouvert ; sur mobile, il se replie après un clic.
+  const details = document.querySelector<HTMLDetailsElement>(".toc details");
+  const wide = matchMedia("(min-width: 1000px)");
+  const sync = () => details && (details.open = wide.matches);
+  sync();
+  wide.addEventListener("change", sync);
+  details?.addEventListener("click", (e) => {
+    if (!wide.matches && (e.target as Element).closest("a")) details.open = false;
+  });
+
+  // Surligne l'entrée du sommaire correspondant à la section lue.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>(".toc a")].map((a) => [decodeURIComponent(a.hash.slice(1)), a]),
+  );
+  let current: HTMLAnchorElement | undefined;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const link = links.get(entry.target.id);
+        if (!link || link === current) continue;
+        current?.removeAttribute("aria-current");
+        link.setAttribute("aria-current", "location");
+        current = link;
+        if (wide.matches) link.scrollIntoView({ block: "nearest" });
+      }
+    },
+    { rootMargin: "-80px 0px -70% 0px" },
+  );
+  document.querySelectorAll(".law h2[id], .law h3[id]").forEach((h) => observer.observe(h));
+</script>
+
+<style>
+  .summary {
+    max-width: 70ch;
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    color: var(--text-muted);
+  }
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+  .layout {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .toc details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+  .toc summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: var(--space-s) var(--space-m);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .toc summary :global(svg) {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+  }
+  .toc details > ol {
+    padding: 0 var(--space-s) var(--space-m);
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .toc a {
+    display: block;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-s);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .toc a[aria-current] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .toc-part {
+    margin-top: var(--space-xs);
+    font-weight: 700;
+    color: var(--text) !important;
+  }
+  .toc-items {
+    columns: 2;
+    column-gap: 0;
+  }
+
+  /* Mise en forme du texte de loi */
+  .law {
+    max-width: 75ch;
+    min-width: 0;
+  }
+  .law :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .law :global(h3) {
+    display: inline-block;
+    margin-top: 2.2em;
+    padding: 0.15em 0.7em;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: var(--step-0);
+    letter-spacing: 0;
+  }
+  .law :global(h3 + *) {
+    margin-top: 0.8em;
+  }
+  .law :global(:target) {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-m);
+    padding-bottom: var(--space-2xl);
+  }
+  .pager a {
+    gap: var(--space-2xs);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .pager .next {
+    text-align: right;
+    align-items: flex-end;
+  }
+  .dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .dir :global(svg) {
+    width: 1em;
+    height: 1em;
+  }
+
+  @media (min-width: 1000px) {
+    .layout {
+      grid-template-columns: 300px minmax(0, 1fr);
+      align-items: start;
+    }
+    .toc {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+    .toc details > ol {
+      max-height: calc(100dvh - var(--header-h) - 7rem);
+    }
+    .toc summary {
+      pointer-events: none;
+      list-style: none;
+    }
+    .toc summary::-webkit-details-marker {
+      display: none;
+    }
+  }
+  @media (max-width: 600px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .toc-items {
+      columns: 1;
+    }
+  }
+</style>

@@ -1,0 +1,349 @@
+---
+import { getCollection } from "astro:content";
+import { ExternalLink, MapPin, Star } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { displayTitle, patheFilmUrl } from "../lib/content";
+import { contentUpdatedAt, formatDate, isoDate } from "../lib/format";
+
+const seances = await getCollection("seances");
+const collator = new Intl.Collator("fr", { sensitivity: "base" });
+const affiche = seances
+  .filter((s) => s.data.status === "a-l-affiche")
+  .sort((a, b) => Number(Boolean(b.data.note)) - Number(Boolean(a.data.note)) || collator.compare(a.data.title, b.data.title));
+const prochainement = seances
+  .filter((s) => s.data.status === "prochainement")
+  .sort((a, b) => (a.data.date?.getTime() ?? Infinity) - (b.data.date?.getTime() ?? Infinity));
+
+const byMonth = new Map<string, typeof prochainement>();
+for (const s of prochainement) {
+  const key = s.data.date ? formatDate(s.data.date, { month: "long", year: "numeric" }) : "Date à venir";
+  byMonth.set(key, [...(byMonth.get(key) ?? []), s]);
+}
+
+const salles = (await getCollection("salles")).sort(
+  (a, b) => Number(a.data.status === "fermée") - Number(b.data.status === "fermée"),
+);
+const nf = new Intl.NumberFormat("fr-FR");
+---
+
+<BaseLayout
+  title="Au cinéma"
+  description="Films à l’affiche et prochaines sorties au Pathé Dakar, et salles de cinéma du Sénégal."
+>
+  <PageHeader
+    eyebrow="Au cinéma"
+    title="Sur les écrans du Sénégal"
+    lead="Les films à l’affiche et les prochaines sorties au Pathé Dakar, et les salles de cinéma du pays."
+  >
+    <p class="releve">
+      Programme relevé le <time datetime={isoDate(contentUpdatedAt)}>{formatDate(contentUpdatedAt)}</time> sur{" "}
+      <a href="https://www.pathe.sn/fr" rel="noopener" target="_blank">pathe.sn</a>. Horaires et réservations sur le site
+      du cinéma.
+    </p>
+  </PageHeader>
+
+  <section class="section-tight" aria-labelledby="affiche">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Pathé Dakar</p>
+          <h2 id="affiche" class="section-title">À l’affiche</h2>
+        </div>
+        <a href="https://www.pathe.sn/fr" class="btn btn-small" rel="noopener" target="_blank">
+          Horaires sur pathe.sn <ExternalLink aria-hidden="true" />
+        </a>
+      </div>
+      <ul role="list" class="posters">
+        {
+          affiche.map((s, i) => (
+            <li>
+              <a href={patheFilmUrl(s.data.slug)} rel="noopener" target="_blank" class="poster" style={`--hue:${(i * 47) % 360}`}>
+                <span class="poster-title">{displayTitle(s.data.title)}</span>
+                {s.data.note && <span class="poster-note">{s.data.note}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-tight section-alt" aria-labelledby="bientot">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Pathé Dakar</p>
+          <h2 id="bientot" class="section-title">Prochainement</h2>
+          <p>Dates de sortie annoncées par le cinéma, susceptibles d’évoluer.</p>
+        </div>
+      </div>
+      <div class="months">
+        {
+          [...byMonth].map(([month, films]) => (
+            <section class="month" aria-label={month}>
+              <h3 class="month-title">{month}</h3>
+              <ul role="list" class="releases">
+                {films.map((s) => (
+                  <li class:list={{ highlight: s.data.note }}>
+                    {s.data.date && (
+                      <time datetime={isoDate(s.data.date)}>{formatDate(s.data.date, { day: "numeric", month: "short" })}</time>
+                    )}
+                    <span class="film">
+                      <a href={patheFilmUrl(s.data.slug)} rel="noopener" target="_blank">
+                        {displayTitle(s.data.title)}
+                      </a>
+                      {s.data.preview && <span class="chip chip-accent">Avant-première</span>}
+                      {s.data.note && (
+                        <span class="note">
+                          <Star aria-hidden="true" /> {s.data.note}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="salles">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Exploitation</p>
+          <h2 id="salles" class="section-title">Les salles du Sénégal</h2>
+          <p>Les principaux lieux de projection recensés, avec leurs sources.</p>
+        </div>
+      </div>
+      <ul role="list" class="grid salles">
+        {
+          salles.map((s) => (
+            <li class:list={["card", "salle", { closed: s.data.status === "fermée" }]}>
+              <p class="salle-head">
+                <span class:list={["chip", { "chip-accent": s.data.status === "ouverte" }]}>
+                  {s.data.status === "ouverte" ? "En activité" : "Fermée"}
+                </span>
+              </p>
+              <h3>{s.data.name}</h3>
+              <p class="where">
+                <MapPin aria-hidden="true" />
+                {[s.data.address ?? s.data.area, s.data.city].filter(Boolean).join(", ")}
+              </p>
+              {(s.data.screens || s.data.seats || s.data.opened) && (
+                <dl class="facts">
+                  {s.data.screens && (
+                    <div>
+                      <dt>Salles</dt>
+                      <dd>{s.data.screens}</dd>
+                    </div>
+                  )}
+                  {s.data.seats && (
+                    <div>
+                      <dt>Fauteuils</dt>
+                      <dd>{nf.format(s.data.seats)}</dd>
+                    </div>
+                  )}
+                  {s.data.opened && (
+                    <div>
+                      <dt>Ouverture</dt>
+                      <dd>{s.data.opened}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+              {s.data.note && <p class="muted">{s.data.note}</p>}
+              <p class="links">
+                {s.data.website && (
+                  <a href={s.data.website} rel="noopener" target="_blank" class="link-arrow">
+                    Site <ExternalLink aria-hidden="true" />
+                  </a>
+                )}
+                {s.data.sources.map((src) => (
+                  <a href={src.url} rel="noopener" target="_blank" class="source-link">
+                    {src.name}
+                  </a>
+                ))}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .releve {
+    max-width: 60ch;
+    margin-top: var(--space-m);
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+
+  /* Affiches typographiques : pas d'images de films, des cartons de titre */
+  .posters {
+    display: grid;
+    gap: var(--space-s);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  }
+  .poster {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    height: 100%;
+    min-height: 200px;
+    padding: var(--space-m);
+    border-radius: var(--radius-m);
+    overflow: hidden;
+    color: #fff;
+    text-decoration: none;
+    background:
+      radial-gradient(120% 70% at 100% 0%, hsl(var(--hue) 70% 45% / 0.55), transparent 60%),
+      linear-gradient(180deg, #1a1a1f, #0b0b0d);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    transition:
+      transform 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
+  }
+  .poster::before {
+    content: "";
+    position: absolute;
+    inset: 10px 10px auto;
+    height: 3px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.35) 0 6px, transparent 6px 12px);
+  }
+  .poster:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      var(--shadow-l);
+  }
+  .poster-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .poster-note {
+    font-size: 0.78rem;
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  .months {
+    display: grid;
+    gap: var(--space-xl) var(--space-2xl);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    align-items: start;
+  }
+  .month-title {
+    font-size: var(--step-1);
+    text-transform: capitalize;
+    padding-bottom: var(--space-xs);
+    border-bottom: 2px solid var(--red);
+  }
+  .releases li {
+    display: grid;
+    grid-template-columns: 4.2rem 1fr;
+    gap: var(--space-s);
+    align-items: baseline;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .releases time {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .film {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.5rem;
+  }
+  .film a {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .film a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .highlight {
+    background: var(--accent-soft);
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-s);
+  }
+  .note {
+    display: flex;
+    gap: 0.35rem;
+    width: 100%;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .note :global(svg) {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin-top: 0.25em;
+    color: var(--accent);
+    fill: currentColor;
+  }
+
+  .salles {
+    --min: 300px;
+  }
+  .salle h3 {
+    font-size: var(--step-1);
+  }
+  .closed {
+    background: var(--surface);
+  }
+  .where {
+    display: flex;
+    gap: 0.4rem;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .where :global(svg) {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin-top: 0.3em;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-m) var(--space-l);
+    padding-block: var(--space-s);
+    border-block: 1px solid var(--border);
+  }
+  .facts dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+  }
+  .facts dd {
+    margin: 0;
+    font-size: var(--step-1);
+    font-weight: 800;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
+    margin-top: auto;
+  }
+</style>

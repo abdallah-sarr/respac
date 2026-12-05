@@ -1,0 +1,17 @@
+name: "Challenger Film Factory"
+representative: "Ousmane Fall"
+logo: "../../assets/members/challenger-film-factory.png"
+description: >-
+  Société de production qui accompagne annonceurs, agences de communication,
+  diffuseurs et sociétés de production de la conception à la diffusion : films
+  publicitaires, longs métrages, clips, films institutionnels et production
+  exécutive. Plus de dix ans d’expérience en Afrique, en particulier au
+  Sénégal, dont l’accueil de productions étrangères de grande envergure.
+activities: ["Film publicitaire", "Production exécutive", "Photographie"]
+videos:
+  - { youtube: "lgkLQNFg1GE", title: "Sonatel — Jigeen Jangal", credit: "Studio Challenger Factory" }
+  - { youtube: "_6fupotNdoE", title: "Orange Money — Novo", credit: "Studio Challenger Factory" }
+  - { youtube: "2Fh6ttBGP0k", title: "NSIA Bank — 10 ans", credit: "Studio Challenger Factory" }
+  - { youtube: "fHdn6ceUesM", title: "Canal+ — nouvelle application", credit: "Studio Challenger Factory" }
+  - { youtube: "Kqny14_6ALY", title: "Wave — transfert national", credit: "Studio Challenger Factory" }
+  - { youtube: "DkjTHeP0Oy0", title: "Free Business 2021", credit: "Studio Challenger Factory" }

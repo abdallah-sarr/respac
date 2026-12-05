@@ -1,0 +1,201 @@
+---
+import { Search } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import MemberCard from "../../components/MemberCard.astro";
+import { site } from "../../data/site";
+import { getMembres } from "../../lib/content";
+
+const membres = await getMembres();
+const activites = [...new Set(membres.flatMap((m) => m.data.activities))].sort((a, b) => a.localeCompare(b, "fr"));
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: `Membres du ${site.name}`,
+  numberOfItems: membres.length,
+  itemListElement: membres.map((m, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: { "@type": "Organization", name: m.data.name, ...(m.data.website ? { url: m.data.website } : {}) },
+  })),
+};
+---
+
+<BaseLayout
+  title="Membres"
+  description={`Annuaire des ${membres.length} entreprises membres du ${site.name} : sociétés sénégalaises de production audiovisuelle et cinématographique.`}
+  jsonLd={jsonLd}
+>
+  <PageHeader
+    eyebrow="Annuaire"
+    title="Les membres"
+    lead={`${membres.length} entreprises sénégalaises de production audiovisuelle et cinématographique.`}
+  />
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="toolbar no-print" role="search">
+        <label class="search">
+          <Search aria-hidden="true" />
+          <span class="visually-hidden">Rechercher un membre</span>
+          <input type="search" id="q" placeholder="Rechercher une société, un nom, une activité…" autocomplete="off" />
+        </label>
+        <div class="filters" aria-label="Filtrer par activité">
+          <button type="button" class="filter" aria-pressed="true" data-filter="">Toutes</button>
+          {
+            activites.map((a) => (
+              <button type="button" class="filter" aria-pressed="false" data-filter={a.toLocaleLowerCase("fr")}>
+                {a}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <p class="count" aria-live="polite"><span id="count">{membres.length}</span> membres</p>
+
+      <ul role="list" class="grid members" id="members">
+        {
+          membres.map((m) => (
+            <li>
+              <MemberCard member={m} headingLevel="h2" />
+            </li>
+          ))
+        }
+      </ul>
+      <p class="empty" id="empty" hidden>Aucun membre ne correspond à cette recherche.</p>
+
+      <aside class="note card">
+        <h2>Vous êtes membre ?</h2>
+        <p class="muted">
+          Pour compléter ou corriger la fiche de votre société (logo, présentation, filmographie, contacts), écrivez au
+          secrétariat du {site.name}.
+        </p>
+        <a href="/contact?objet=membre" class="btn btn-primary">Mettre à jour ma fiche</a>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("#q")!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".filter")];
+  const items = [...document.querySelectorAll<HTMLLIElement>("#members > li")];
+  const count = document.querySelector("#count")!;
+  const empty = document.querySelector<HTMLElement>("#empty")!;
+  let activity = "";
+
+  const normalize = (s: string) =>
+    s.toLocaleLowerCase("fr").normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+  function apply() {
+    const q = normalize(input.value.trim());
+    let shown = 0;
+    for (const li of items) {
+      const text = normalize(li.querySelector<HTMLElement>("[data-search]")?.dataset.search ?? "");
+      const ok = (!q || text.includes(q)) && (!activity || text.includes(normalize(activity)));
+      li.hidden = !ok;
+      if (ok) shown++;
+    }
+    count.textContent = String(shown);
+    empty.hidden = shown > 0;
+  }
+
+  input.addEventListener("input", apply);
+  for (const b of buttons) {
+    b.addEventListener("click", () => {
+      activity = b.dataset.filter ?? "";
+      for (const o of buttons) o.setAttribute("aria-pressed", String(o === b));
+      apply();
+    });
+  }
+</script>
+
+<style>
+  .toolbar {
+    display: grid;
+    gap: var(--space-m);
+    margin-bottom: var(--space-l);
+  }
+  .search {
+    position: relative;
+    display: block;
+    max-width: 560px;
+  }
+  .search :global(svg) {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: 20px;
+    height: 20px;
+    color: var(--text-subtle);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.8rem 1.2rem 0.8rem 3rem;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-raised);
+    transition: border-color 0.2s var(--ease);
+  }
+  .search input:focus {
+    border-color: var(--red);
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 18%, transparent);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .filter {
+    min-height: 38px;
+    padding: 0.35rem 0.95rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-size: var(--step--1);
+    font-weight: 600;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .filter:hover {
+    background: var(--surface-2);
+  }
+  .filter[aria-pressed="true"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+  .count {
+    margin-bottom: var(--space-m);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .members {
+    --min: 260px;
+  }
+  .members > li {
+    display: grid;
+  }
+  .empty {
+    padding: var(--space-2xl);
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .note {
+    margin-top: var(--space-2xl);
+    align-items: flex-start;
+    padding: var(--space-xl);
+    background: var(--surface);
+  }
+  .note h2 {
+    font-size: var(--step-2);
+  }
+</style>

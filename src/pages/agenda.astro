@@ -1,0 +1,101 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import EventCard from "../components/EventCard.astro";
+import { getAgenda } from "../lib/content";
+import { formatDate } from "../lib/format";
+
+const { upcoming, past } = await getAgenda();
+
+/** Regroupe les événements à venir par mois de début. */
+const byMonth = new Map<string, typeof upcoming>();
+for (const e of upcoming) {
+  const key = formatDate(e.data.start, { month: "long", year: "numeric" });
+  byMonth.set(key, [...(byMonth.get(key) ?? []), e]);
+}
+---
+
+<BaseLayout
+  title="Agenda"
+  description="Festivals, marchés du film, salons et avant-premières : l’agenda du cinéma et de l’audiovisuel au Sénégal et en Afrique."
+>
+  <PageHeader
+    eyebrow="Agenda"
+    title="Les rendez-vous du cinéma"
+    lead="Festivals, marchés du film, salons et avant-premières au Sénégal et dans les grands rendez-vous africains et internationaux."
+  />
+
+  <section class="section-tight" aria-labelledby="a-venir">
+    <div class="container">
+      <h2 id="a-venir" class="visually-hidden">À venir</h2>
+      {
+        upcoming.length === 0 ? (
+          <p class="muted">Aucun événement à venir pour le moment.</p>
+        ) : (
+          [...byMonth].map(([month, events]) => (
+            <section class="month" aria-label={month}>
+              <h3 class="month-title">{month}</h3>
+              <div class="events">
+                {events.map((e) => (
+                  <EventCard event={e} />
+                ))}
+              </div>
+            </section>
+          ))
+        )
+      }
+    </div>
+  </section>
+
+  {
+    past.length > 0 && (
+      <section class="section-tight section-alt" aria-labelledby="passes">
+        <div class="container">
+          <h2 id="passes" class="h">Événements passés</h2>
+          <div class="events">
+            {past.map((e) => (
+              <EventCard event={e} compact past />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section-tight">
+    <div class="container-narrow text-center">
+      <p class="muted">
+        Vous organisez un festival ou une projection ? <a href="/contact?objet=agenda">Signalez-le au RESPAC</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .month + .month {
+    margin-top: var(--space-2xl);
+  }
+  .month-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    margin-bottom: var(--space-l);
+    font-size: var(--step-2);
+    text-transform: capitalize;
+  }
+  .month-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .events {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  }
+  .h {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-l);
+  }
+</style>

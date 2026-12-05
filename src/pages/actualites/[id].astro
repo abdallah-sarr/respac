@@ -1,0 +1,129 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render, type CollectionEntry } from "astro:content";
+import { ArrowLeft, ExternalLink } from "@lucide/astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import NewsCard from "../../components/NewsCard.astro";
+import MemberCard from "../../components/MemberCard.astro";
+import { getActualites, getMembres } from "../../lib/content";
+import { formatDate, isoDate } from "../../lib/format";
+import { site } from "../../data/site";
+
+export const getStaticPaths = (async () => {
+  const all = await getActualites();
+  return all.map((item) => ({ params: { id: item.id }, props: { item } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  item: CollectionEntry<"actualites">;
+}
+const { item } = Astro.props;
+const { title, date, summary, tags, source, members } = item.data;
+const { Content } = await render(item);
+
+const membres = (await getMembres()).filter((m) => members.includes(m.id));
+const autres = (await getActualites()).filter((a) => a.id !== item.id).slice(0, 3);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  headline: title,
+  description: summary,
+  datePublished: isoDate(date),
+  inLanguage: "fr",
+  publisher: { "@id": new URL("/#organisation", Astro.site).href },
+  isBasedOn: source.url,
+};
+---
+
+<BaseLayout title={title} description={summary} type="article" jsonLd={jsonLd}>
+  <PageHeader long title={title} crumbs={[{ href: "/actualites", label: "Actualités" }]}>
+    <p class="meta">
+      <time datetime={isoDate(date)}>{formatDate(date)}</time>
+      {tags.map((t) => <span class="chip">{t}</span>)}
+    </p>
+  </PageHeader>
+
+  <article class="section-tight">
+    <div class="container-narrow">
+      <p class="lead summary">{summary}</p>
+      <div class="prose mt-l">
+        <Content />
+      </div>
+
+      <aside class="source card">
+        <p class="muted">
+          Résumé rédigé par le {site.name}. L’article complet est publié par <strong>{source.name}</strong>.
+        </p>
+        <a href={source.url} class="btn btn-primary" rel="noopener" target="_blank">
+          Lire l’article complet
+          <ExternalLink aria-hidden="true" />
+        </a>
+      </aside>
+
+      {
+        membres.length > 0 && (
+          <section class="mt-2xl" aria-labelledby="membres">
+            <h2 id="membres" class="h">Membres cités</h2>
+            <div class="grid members">
+              {membres.map((m) => (
+                <MemberCard member={m} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <p class="mt-2xl">
+        <a href="/actualites" class="link-arrow back"><ArrowLeft aria-hidden="true" /> Toutes les actualités</a>
+      </p>
+    </div>
+  </article>
+
+  {
+    autres.length > 0 && (
+      <section class="section-tight section-alt" aria-labelledby="autres">
+        <div class="container">
+          <h2 id="autres" class="h">À lire aussi</h2>
+          <div class="grid">
+            {autres.map((a) => (
+              <NewsCard item={a} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-s);
+    margin-top: var(--space-l);
+    font-weight: 700;
+  }
+  .summary {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .source {
+    margin-top: var(--space-2xl);
+    align-items: flex-start;
+    gap: var(--space-m);
+    background: var(--surface);
+  }
+  .h {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-l);
+  }
+  .members {
+    --min: 240px;
+  }
+  .back:hover :global(svg) {
+    transform: translateX(-3px);
+  }
+</style>

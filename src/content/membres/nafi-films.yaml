@@ -1,0 +1,10 @@
+name: "Nafi Films"
+representative: "Yoro Mbaye"
+logo: "../../assets/members/nafi-films.png"
+description: >-
+  Société de production dirigée par Yoro Mbaye. Nafi Films est coproductrice de
+  « Dao » d’Alain Gomis, présenté en compétition à la Berlinale 2026.
+productions:
+  - { title: "Dao", year: 2026, director: "Alain Gomis", role: "Coproduction" }
+sources:
+  - { name: "Le Soleil via AllAfrica, 29 janvier 2026", url: "https://fr.allafrica.com/stories/202601300171.html" }

@@ -1,0 +1,67 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { site } from "../data/site";
+import { contentUpdatedAt, formatDate } from "../lib/format";
+---
+
+<BaseLayout title="Mentions légales" description={`Mentions légales, données personnelles et crédits du site du ${site.name}.`}>
+  <PageHeader eyebrow="Informations" title="Mentions légales" />
+
+  <section class="section-tight">
+    <div class="container-narrow prose">
+      <h2>Éditeur</h2>
+      <p>
+        {site.name}, {site.fullName}<br />
+        {site.address}<br />
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+
+      <h2>Hébergement</h2>
+      <p>
+        Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis —
+        <a href="https://www.cloudflare.com" rel="noopener">cloudflare.com</a>.
+      </p>
+
+      <h2>Données personnelles</h2>
+      <p>
+        Le formulaire de contact transmet votre nom, votre adresse e-mail, votre société et votre message au secrétariat
+        du {site.name} par courrier électronique, via le service d’envoi Resend. Ces informations servent uniquement à
+        vous répondre ; elles ne sont ni publiées, ni cédées, ni utilisées à des fins commerciales.
+      </p>
+      <p>
+        Conformément à la loi sénégalaise n° 2008-12 du 25 janvier 2008 sur la protection des données à caractère
+        personnel, vous pouvez demander l’accès, la rectification ou la suppression de vos données en écrivant à{" "}
+        <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+
+      <h2>Cookies et services tiers</h2>
+      <p>
+        Le site ne dépose aucun cookie et n’utilise aucun outil de mesure d’audience. Votre choix de thème clair ou
+        sombre est enregistré dans votre navigateur seulement.
+      </p>
+      <p>
+        Sur les fiches des membres, les miniatures des vidéos sont chargées depuis YouTube. Le lecteur n’est chargé qu’au
+        clic, depuis le domaine youtube-nocookie.com.
+      </p>
+
+      <h2>Contenus et crédits</h2>
+      <ul>
+        <li>Les logos reproduits appartiennent aux sociétés membres.</li>
+        <li>
+          Les actualités sont des résumés rédigés à partir des articles cités, dont le texte intégral appartient à leurs
+          éditeurs ; chaque résumé renvoie à sa source.
+        </li>
+        <li>
+          Le programme du Pathé Dakar est relevé sur <a href="https://www.pathe.sn/fr" rel="noopener">pathe.sn</a>, à
+          titre indicatif.
+        </li>
+        <li>
+          Les textes juridiques sont reproduits à titre d’information ; seule leur publication au Journal officiel de la
+          République du Sénégal fait foi.
+        </li>
+      </ul>
+      <p class="muted">Dernière mise à jour des contenus : {formatDate(contentUpdatedAt)}.</p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,162 +1,121 @@
 ---
+import { Font } from "astro:assets";
+import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import type { NavId } from "../data/navigation";
+import { site } from "../data/site";
 
 interface Props {
-  title: string;
-  /** Onglet de navigation à mettre en surbrillance. */
-  active?: NavId;
-  /** Feuilles de style propres à la page (servies depuis /public). */
-  styles?: string[];
-  /** Charge js/modal.js (pages avec fenêtres modales). */
-  modal?: boolean;
+  title?: string;
+  description?: string;
+  /** Image Open Graph (chemin absolu dans public/). */
+  image?: string;
+  /** Données structurées propres à la page (fusionnées avec Organization). */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  type?: "website" | "article";
 }
 
-const { title, active, styles = [], modal = false } = Astro.props;
+const {
+  title,
+  description = site.description,
+  image = "/og-respac.jpg",
+  jsonLd,
+  noindex = false,
+  type = "website",
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.fullName}`;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site);
+const ogImage = new URL(image, Astro.site);
+
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": new URL("/#organisation", Astro.site).href,
+  name: site.name,
+  alternateName: site.fullName,
+  url: Astro.site?.href,
+  logo: new URL("/apple-touch-icon.png", Astro.site).href,
+  email: site.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Villa 4684, Amitié III",
+    addressLocality: "Dakar",
+    addressCountry: "SN",
+  },
+};
+const structured = [organization, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 ---
 
 <!doctype html>
-<html lang="fr" class="scroll-smooth">
+<html lang="fr">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
 
-    <!-- Font Awesome CDN -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <!-- Google Fonts -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&family=Elms+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Styles CSS modulaires -->
-    <link rel="stylesheet" href="/styles/main.css" />
-    {styles.map((href) => <link rel="stylesheet" href={href} />)}
+    <Font cssVariable="--font-raleway" preload />
 
-    <slot name="head" />
-
-    <!-- Ionicons CDN (Outlined & Filled icons) -->
-    <script
-      is:inline
-      type="module"
-      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
-    ></script>
-    <script
-      is:inline
-      nomodule
-      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
-    ></script>
-
-    <!-- Scripts JS modulaires -->
-    <script is:inline src="/js/utils.js"></script>
-    <script is:inline src="/js/themeManager.js"></script>
-    <script is:inline src="/js/header.js"></script>
-    {modal && <script is:inline src="/js/modal.js" />}
-    <script is:inline src="/js/navigation.js"></script>
-    <script is:inline src="/js/main.js" defer></script>
-  </head>
-  <body class="font-sans bg-white text-black transition-colors duration-500">
-    <Header active={active} />
-
-    <slot />
-
-    <Footer />
-
+    <!-- Thème choisi par le visiteur, appliqué avant le premier rendu -->
     <script is:inline>
-      (() => {
-        // Le menu mobile (ouverture, fermeture, touche Échap) est géré par js/header.js.
-
-        /* Gestion du header au scroll */
-        const header = document.getElementById("site-header");
-        const firstSection =
-          document.querySelector(".hero-section") ||
-          document.querySelector(".hero-juridique") ||
-          document.querySelector("body > main > section") ||
-          document.querySelector("body > section");
-        const rootStyles = getComputedStyle(document.documentElement);
-        const headerHeightVar = rootStyles
-          .getPropertyValue("--header-height")
-          .trim();
-        const headerHeight = parseInt(headerHeightVar || "88", 10) || 88;
-
-        let lastY = window.scrollY;
-        let currentY = lastY;
-        let ticking = false;
-
-        const updateHeader = () => {
-          const scrollingDown = currentY > lastY;
-          const heroBottom = firstSection
-            ? firstSection.offsetTop + firstSection.offsetHeight - headerHeight
-            : 10;
-
-          // Top transparent state
-          header.classList.toggle("header-top", currentY <= 10);
-
-          // Solid background past hero
-          header.classList.toggle("header-scrolled", currentY > heroBottom);
-
-          // Hide on scroll down only after hero; show on scroll up or before hero
-          const hysteresis = 8; // reduce flicker
-          header.classList.toggle(
-            "hidden",
-            currentY > heroBottom + hysteresis && scrollingDown
-          );
-
-          header.classList.toggle("scrolling-down", scrollingDown);
-          header.classList.toggle("scrolling-up", !scrollingDown);
-
-          lastY = currentY;
-          ticking = false;
-        };
-
-        const onScroll = () => {
-          currentY = window.scrollY;
-          if (!ticking) {
-            requestAnimationFrame(updateHeader);
-            ticking = true;
-          }
-        };
-
-        if (header) {
-          window.addEventListener("scroll", onScroll, { passive: true });
-          updateHeader();
-        }
-
-        // Tabs behavior (only intercept placeholders)
-        const tabs = document.querySelectorAll(".tab-link");
-        tabs.forEach((tab) => {
-          tab.addEventListener("click", (e) => {
-            const href = tab.getAttribute("href");
-            if (!href || href === "#") {
-              e.preventDefault();
-              tabs.forEach((t) => t.classList.remove("tab-active"));
-              tab.classList.add("tab-active");
-            }
-          });
-        });
-
-        // Hero scroll indicator
-        const scrollIndicator = document.querySelector(".hero-scroll-indicator");
-        if (scrollIndicator) {
-          scrollIndicator.addEventListener("click", () => {
-            const heroSection = document.querySelector(".hero-section");
-            const nextSection = heroSection && heroSection.nextElementSibling;
-            if (nextSection) {
-              window.scrollTo({
-                top: nextSection.offsetTop - headerHeight,
-                behavior: "smooth",
-              });
-            }
-          });
-        }
-      })();
+      try {
+        const t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {}
     </script>
-    <slot name="scripts" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structured)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <Header />
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
   </body>
 </html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.7rem 1.1rem;
+    border-radius: var(--radius-pill);
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

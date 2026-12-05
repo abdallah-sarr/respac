@@ -1,0 +1,26 @@
+name: "Médiatik Communication"
+representative: "Moctar Ndiouga Bâ"
+logo: "../../assets/members/mediatik-communication.png"
+founded: 1999
+description: >-
+  Société anonyme de droit sénégalais fondée en 1999 par Moctar Ndiouga Bâ,
+  administrateur général et producteur. Elle a produit une soixantaine de
+  documentaires, magazines et films institutionnels. Depuis 1991, Moctar
+  Ndiouga Bâ accompagne des tournages de fiction et de documentaire au Sénégal,
+  d’abord comme ingénieur du son puis comme producteur.
+activities: ["Documentaire", "Production exécutive", "Conseil et formation"]
+phone: "+221 78 146 25 00"
+website: "https://www.moctarnba.com/"
+productions:
+  - { title: "Black", year: 2007, director: "Pierre Laffargue", role: "Production exécutive / direction de production" }
+  - { title: "Bamako", year: 2005, director: "Abderrahmane Sissako", role: "Production exécutive / direction de production" }
+  - { title: "Abouna", year: 2001, director: "Mahamat-Saleh Haroun", role: "Production exécutive / direction de production" }
+  - { title: "Karmen", year: 2000, director: "Joseph Gaï Ramaka", role: "Production exécutive / direction de production" }
+videos:
+  - { youtube: "hgRIcBIJJZI", title: "Bamako — bande-annonce", credit: "Icarus Films" }
+  - { youtube: "OCuJ7USPXVg", title: "Abouna — bande-annonce", credit: "IFFR" }
+  - { youtube: "EMb9keKdSsg", title: "Black — bande-annonce", credit: "imineo" }
+  - { youtube: "XdiZtpx_Vm8", title: "Le Prix du pardon — bande-annonce", credit: "IFFR" }
+  - { youtube: "MTEYuyWgnR4", title: "Tableau Ferraille", credit: "AfricanFilmLibrary" }
+sources:
+  - { name: "Moctar Ndiouga Bâ — références", url: "https://www.moctarnba.com/blank-3" }

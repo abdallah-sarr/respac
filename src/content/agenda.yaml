@@ -1,0 +1,104 @@
+- id: dakar-court-2026
+  title: "Dakar Court — 9e Festival international du court métrage de Dakar"
+  category: "Festival"
+  start: 2026-12-08
+  end: 2026-12-12
+  city: "Dakar"
+  country: "Sénégal"
+  venue: "Musée des Civilisations noires, Institut français du Sénégal, Pathé Dakar"
+  description: "17 courts métrages en compétition, dont une compétition nationale, et Côte d’Ivoire invitée d’honneur."
+  website: "https://www.festivaldakarcourt.com"
+  source: { name: "Au Sénégal", url: "https://au-senegal.com/festival-international-du-court-metrage-de-dakar-9e-edition,18647.html?lang=fr" }
+
+- id: dakar-court-marche-2026
+  title: "Marché du film de Dakar Court et salon Afrikort"
+  category: "Marché du film"
+  start: 2026-12-09
+  end: 2026-12-10
+  city: "Dakar"
+  country: "Sénégal"
+  venue: "Musée des Civilisations noires"
+  description: "Premier marché consacré au court métrage, organisé en parallèle du festival."
+  source: { name: "Au Sénégal", url: "https://au-senegal.com/festival-international-du-court-metrage-de-dakar-9e-edition,18647.html?lang=fr" }
+
+- id: jcc-2026
+  title: "37es Journées cinématographiques de Carthage (JCC)"
+  category: "Festival"
+  start: 2026-12-12
+  end: 2026-12-19
+  city: "Tunis"
+  country: "Tunisie"
+  venue: "Cité de la culture"
+  description: "Le doyen des festivals africains et arabes fête ses 60 ans, avec l’Égypte en invitée d’honneur."
+  source: { name: "La Presse (Tunisie)", url: "https://www.lapresse.tn/2026/11/18/jcc-2026-une-competition-aux-couleurs-arabes-et-africaines/" }
+
+- id: adiola-festival-2026
+  title: "ADIOLA Festival — 1re édition"
+  category: "Festival"
+  start: 2026-12-18
+  end: 2026-12-19
+  city: "Diégoune-Barafaye (Blouf)"
+  country: "Sénégal"
+  description: "Festival pluridisciplinaire en Casamance dont le cinéma fait partie des disciplines. Une communication évoque une clôture le 20 décembre."
+  source: { name: "Au Sénégal", url: "https://au-senegal.com/festivals-et-evenements-au-senegal-ou-sortir-et-voyager-en-decembre-2026,18631.html?lang=fr" }
+
+- id: fespaco-2027
+  title: "30e FESPACO — Festival panafricain du cinéma et de la télévision de Ouagadougou"
+  category: "Festival"
+  start: 2027-03-20
+  end: 2027-03-27
+  city: "Ouagadougou"
+  country: "Burkina Faso"
+  description: "Thème de l’édition : « Cinémas d’Afrique et développement endogène »."
+  source: { name: "APS", url: "https://aps.sn/la-30eme-edition-du-fespaco-aura-lieu-du-20-au-27-mars-2027-officiel/" }
+
+- id: made-in-dakar-avant-premiere
+  title: "Avant-première de « Made in Dakar, 25 ans de mode africaine »"
+  category: "Avant-première"
+  start: 2026-12-02
+  city: "Dakar"
+  country: "Sénégal"
+  venue: "Pathé Dakar"
+  description: "Documentaire consacré aux 25 ans de la Dakar Fashion Week."
+  source: { name: "Au Sénégal", url: "https://au-senegal.com/festivals-et-evenements-au-senegal-ou-sortir-et-voyager-en-decembre-2026,18631.html?lang=fr" }
+
+- id: salon-cinema-photographie-saint-louis-2026
+  title: "Salon international Cinéma & Photographie — 2e édition"
+  category: "Salon"
+  start: 2026-11-26
+  end: 2026-11-28
+  city: "Saint-Louis"
+  country: "Sénégal"
+  description: "Forum professionnel, résidence Talents du Fleuve, projections et expositions, organisés par le collectif Écran du Fleuve."
+  source: { name: "Le Soleil", url: "https://lesoleil.sn/actualites/arts-et-culture/saint-louis-la-2e-edition-du-salon-international-cinema-photographie-prevue-du-26-au-28-novembre-2026/" }
+
+- id: image-et-vie-2026
+  title: "Festival Image et Vie 2026"
+  category: "Festival"
+  start: 2026-11-21
+  end: 2026-11-25
+  city: "Dakar"
+  country: "Sénégal"
+  description: "Thème « Environnement et cinéma » : projections, rencontres, ateliers et diffusion itinérante en milieu scolaire et rural."
+  source: { name: "Au Sénégal", url: "https://au-senegal.com/festival-image-et-vie-2026-le-cinema-au-coeur-des-enjeux-environnementaux,18607.html?lang=fr" }
+
+- id: cannes-marche-du-film-2026
+  title: "Marché du Film du Festival de Cannes"
+  category: "Marché du film"
+  start: 2026-05-12
+  end: 2026-05-20
+  city: "Cannes"
+  country: "France"
+  description: "Wawkumba Film y a présenté quatre courts métrages africains avec le soutien du FOPICA."
+  source: { name: "Le Soleil", url: "https://lesoleil.sn/actualites/arts-et-culture/wawkumba-film-au-marche-du-film-de-cannes-2026-le-cinema-senegalais-a-la-conquete-de-la-scene-mondiale/" }
+
+- id: atelier-plan-strategique-2026
+  title: "Atelier d’orientation du plan stratégique cinéma 2026-2030"
+  category: "Rencontre professionnelle"
+  start: 2026-02-10
+  end: 2026-02-12
+  city: "Dakar"
+  country: "Sénégal"
+  venue: "Sea Plaza"
+  description: "Trois jours de travail avec les professionnels sur la feuille de route du cinéma, de l’audiovisuel et de la création numérique."
+  source: { name: "Ministère de la Culture", url: "https://mcat.gouv.sn/le-ministre-invite-a-penser-collectivement-lavenir-du-cinema-senegalais/" }

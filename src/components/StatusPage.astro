@@ -1,0 +1,69 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface Props {
+  title: string;
+  code?: string;
+  tone?: "ok" | "error";
+  noindex?: boolean;
+}
+const { title, code, tone = "ok", noindex = true } = Astro.props;
+---
+
+<BaseLayout title={title} noindex={noindex}>
+  <section class="status-page">
+    <div class="container-narrow">
+      {code && <p class:list={["code", tone]} aria-hidden="true">{code}</p>}
+      <h1>{title}</h1>
+      <div class="body">
+        <slot />
+      </div>
+      <div class="flag-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .status-page {
+    display: grid;
+    place-items: center;
+    min-height: 60vh;
+    padding-block: var(--space-3xl);
+    text-align: center;
+    background:
+      radial-gradient(40rem 20rem at 50% 0%, color-mix(in srgb, var(--red) 10%, transparent), transparent 70%),
+      var(--bg);
+  }
+  .code {
+    font-size: clamp(5rem, 3rem + 10vw, 10rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: var(--accent);
+  }
+  .code.ok {
+    color: var(--success);
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+  .body {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-m);
+    color: var(--text-muted);
+    font-size: var(--step-1);
+  }
+  .body :global(.actions) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+  }
+  .flag-bar {
+    width: 140px;
+    margin: var(--space-2xl) auto 0;
+  }
+</style>

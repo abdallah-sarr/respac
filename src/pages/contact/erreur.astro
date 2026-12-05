@@ -1,0 +1,14 @@
+---
+import StatusPage from "../../components/StatusPage.astro";
+import { site } from "../../data/site";
+---
+
+<StatusPage title="L’envoi n’a pas abouti" code="!" tone="error">
+  <p>
+    Votre message n’a pas pu être envoyé. Vérifiez les champs du formulaire et réessayez, ou écrivez directement à{" "}
+    <a href={`mailto:${site.email}`}>{site.email}</a>.
+  </p>
+  <p class="actions">
+    <a href="/contact" class="btn btn-primary">Revenir au formulaire</a>
+  </p>
+</StatusPage>
