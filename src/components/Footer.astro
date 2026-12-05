@@ -1,0 +1,66 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="footer-extended">
+  <div class="footer-grid">
+    <!-- Col 1: Présentation -->
+    <div>
+      <div class="footer-logo">
+        <span class="text-[#DAA520]">RES</span>PAC
+      </div>
+      <p class="footer-description">
+        Réseau des Entreprises Sénégalaises de Production Audiovisuelle et
+        Cinématographique. Nous fédérons, accompagnons et promouvons les acteurs
+        du secteur.
+      </p>
+    </div>
+    <!-- Col 2: Liens rapides -->
+    <div>
+      <h4 class="footer-title">Liens rapides</h4>
+      <ul class="footer-links">
+        <li><a href="/" class="footer-link">Accueil</a></li>
+        <li><a href="/presentation" class="footer-link">Présentation</a></li>
+        <li>
+          <a href="/tourner-senegal" class="footer-link">Tourner au Sénégal</a>
+        </li>
+        <li>
+          <a href="/industrie-economie" class="footer-link"
+            >Industrie & Économie</a
+          >
+        </li>
+        <li><a href="/actualites" class="footer-link">Actualités</a></li>
+      </ul>
+    </div>
+    <!-- Col 3: Coordonnées -->
+    <div>
+      <h4 class="footer-title">Coordonnées</h4>
+      <ul class="footer-links">
+        <li class="footer-link">contact@respac.sn</li>
+        <li class="footer-link">+221 00 000 00 00</li>
+        <li class="footer-link">Dakar, Sénégal</li>
+      </ul>
+    </div>
+    <!-- Col 4: Réseaux sociaux -->
+    <div>
+      <h4 class="footer-title">Suivez-nous</h4>
+      <div class="footer-social">
+        <a href="#" aria-label="Facebook">
+          <ion-icon name="logo-facebook"></ion-icon>
+        </a>
+        <a href="#" aria-label="Instagram">
+          <ion-icon name="logo-instagram"></ion-icon>
+        </a>
+        <a href="#" aria-label="Twitter">
+          <ion-icon name="logo-twitter"></ion-icon>
+        </a>
+        <a href="#" aria-label="YouTube">
+          <ion-icon name="logo-youtube"></ion-icon>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-copyright">
+    © <span id="currentYear">{year}</span> RESPAC. Tous droits réservés.
+  </div>
+</footer>

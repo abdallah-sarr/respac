@@ -1,0 +1,672 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="RESPAC - Accueil" active="home" styles={["/styles/scroll-animations.css"]}>
+  <!-- SECTION: Présentation (Hero) -->
+  <section class="section-hero" aria-label="Présentation">
+    <div class="container">
+      <h1>RESPAC</h1>
+      <p>
+        Réseau des Entreprises Sénégalaises de Production Audiovisuelle et
+        Cinématographique. Nous fédérons, accompagnons et promouvons les
+        acteurs du secteur.
+      </p>
+    </div>
+  </section>
+
+  <!-- SECTION: Mission -->
+  <section class="mission-section">
+    <div class="mission-text">
+      <h1 class="mission-title">Un espace qui vous représente</h1>
+      <p class="mission-description">
+        Le RESPAC soutient les entreprises sénégalaises dans la création, la
+        production et la valorisation de leurs projets audiovisuels et
+        cinématographiques.
+      </p>
+      <div class="mission-buttons">
+        <a href="/adherants" class="cta-button primary-button">
+          <ion-icon name="person-add-outline"></ion-icon>
+          Adhérer
+        </a>
+        <a href="#plus-info" class="secondary-button">
+          <ion-icon name="information-circle-outline"></ion-icon>
+          En savoir plus
+        </a>
+      </div>
+    </div>
+    <div class="mission-image">
+      <img
+        src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80"
+        alt="Vue aérienne de montagne - Paysage naturel aux tonalités dorées"
+      />
+    </div>
+  </section>
+
+  <!-- SECTION: Réseaux sociaux -->
+  <section class="social-section">
+    <div class="social-grid">
+      <a href="#" class="social-box">
+        <i class="fab fa-facebook-f social-icon facebook"></i>
+        <div class="social-info">
+          <span class="social-name">Facebook</span>
+          <span class="social-username">@respac.senegal</span>
+        </div>
+      </a>
+
+      <a href="#" class="social-box">
+        <i class="fab fa-instagram social-icon instagram"></i>
+        <div class="social-info">
+          <span class="social-name">Instagram</span>
+          <span class="social-username">@respac_sn</span>
+        </div>
+      </a>
+
+      <a href="#" class="social-box">
+        <i class="fab fa-twitter social-icon twitter"></i>
+        <div class="social-info">
+          <span class="social-name">Twitter</span>
+          <span class="social-username">@RESPAC_Senegal</span>
+        </div>
+      </a>
+
+      <a href="#" class="social-box">
+        <i class="fab fa-youtube social-icon youtube"></i>
+        <div class="social-info">
+          <span class="social-name">YouTube</span>
+          <span class="social-username">RESPAC Sénégal</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- SECTION: Actualités -->
+  <section class="news-section">
+    <h1 class="news-title section-title">Actualités</h1>
+    <div class="news-grid">
+      <article class="news-card">
+        <i class="fas fa-film news-icon"></i>
+        <h3 class="news-card-title">Festival du Film Africain</h3>
+        <p class="news-card-content">
+          Participation remarquée des membres du RESPAC au Festival
+          International du Film de Dakar.
+        </p>
+        <time class="news-card-date">15 décembre 2023</time>
+      </article>
+
+      <article class="news-card">
+        <i class="fas fa-handshake news-icon"></i>
+        <h3 class="news-card-title">Partenariat Stratégique</h3>
+        <p class="news-card-content">
+          Signature d'une convention de partenariat avec les distributeurs
+          internationaux.
+        </p>
+        <time class="news-card-date">10 décembre 2023</time>
+      </article>
+
+      <article class="news-card">
+        <i class="fas fa-graduation-cap news-icon"></i>
+        <h3 class="news-card-title">Formation Professionnelle</h3>
+        <p class="news-card-content">
+          Lancement du programme de formation en production audiovisuelle.
+        </p>
+        <time class="news-card-date">5 décembre 2023</time>
+      </article>
+
+      <article class="news-card">
+        <i class="fas fa-trophy news-icon"></i>
+        <h3 class="news-card-title">Prix d'Excellence</h3>
+        <p class="news-card-content">
+          Récompense internationale pour une production membre du RESPAC.
+        </p>
+        <time class="news-card-date">1 décembre 2023</time>
+      </article>
+    </div>
+    <div class="news-action">
+      <a href="#" class="cta-button">Voir plus d'actualités</a>
+    </div>
+  </section>
+
+  <!-- SECTION: Sorties de films -->
+  <section class="releases-section">
+    <div class="releases-header">
+      <h1 class="releases-title section-title">Sorties de films</h1>
+    </div>
+    <div class="releases-carousel">
+      <div class="carousel-container scrollbar-hide">
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de L'Écho du Sahel"
+          />
+          <div class="film-info">
+            <h3>L'Écho du Sahel</h3>
+            <time>Mars 2024</time>
+          </div>
+        </article>
+
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1486572788966-cfd3df1f5b42?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de Terres d'Espoir"
+          />
+          <div class="film-info">
+            <h3>Terres d'Espoir</h3>
+            <time>Avril 2024</time>
+          </div>
+        </article>
+
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de L'Héritage d'Ousmane"
+          />
+          <div class="film-info">
+            <h3>L'Héritage d'Ousmane</h3>
+            <time>Juin 2024</time>
+          </div>
+        </article>
+
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de Dakar Stories"
+          />
+          <div class="film-info">
+            <h3>Dakar Stories</h3>
+            <time>Juillet 2024</time>
+          </div>
+        </article>
+
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1522407183863-c0bf2256188c?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de Mémoires de Gorée"
+          />
+          <div class="film-info">
+            <h3>Mémoires de Gorée</h3>
+            <time>Octobre 2024</time>
+          </div>
+        </article>
+
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1581833971358-2c8b550f87b3?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de Teranga"
+          />
+          <div class="film-info">
+            <h3>Teranga</h3>
+            <time>Novembre 2024</time>
+          </div>
+        </article>
+
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de La Route de Casamance"
+          />
+          <div class="film-info">
+            <h3>La Route de Casamance</h3>
+            <time>Décembre 2024</time>
+          </div>
+        </article>
+
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1436891620584-47fd0e565afb?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de Sous l'Arbre à Palabres"
+          />
+          <div class="film-info">
+            <h3>Sous l'Arbre à Palabres</h3>
+            <time>Janvier 2025</time>
+          </div>
+        </article>
+
+        <article class="sortie-film-card">
+          <img
+            src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=300&h=450&q=80"
+            alt="Affiche de Les Femmes de Ndande"
+          />
+          <div class="film-info">
+            <h3>Les Femmes de Ndande</h3>
+            <time>Février 2025</time>
+          </div>
+        </article>
+      </div>
+      <div class="releases-action">
+        <a href="#" class="cta-button">Voir plus de sorties en salle</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: Festivals -->
+  <section class="bg-white py-16 px-6 md:px-20">
+    <h1 class="festival-title section-title">Festivals</h1>
+    <div class="festival-carousel">
+      <div class="festival-container scrollbar-hide">
+        <!-- Festival 1 -->
+        <article class="festival-card">
+          <div class="festival-media">
+            <picture>
+              <source
+                srcset="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=400&h=600&q=80&fm=webp"
+                type="image/webp"
+              />
+              <img
+                src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=400&h=600&q=80"
+                alt="Festival International du Film de Dakar"
+                class="festival-image"
+                loading="lazy"
+              />
+            </picture>
+          </div>
+          <div class="festival-content">
+            <div>
+              <h3 class="festival-name">
+                Festival International du Film de Dakar
+              </h3>
+              <time class="festival-date">15-20 Décembre 2023</time>
+              <p class="festival-description">
+                Le plus grand rassemblement du cinéma africain, présentant une
+                sélection des meilleurs films du continent et favorisant les
+                échanges entre professionnels du secteur audiovisuel.
+              </p>
+            </div>
+            <a href="#" class="cta-button">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              En savoir plus
+            </a>
+          </div>
+        </article>
+
+        <!-- Festival 2 -->
+        <article class="festival-card">
+          <div class="festival-media">
+            <picture>
+              <source
+                srcset="
+                  https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?auto=format&fit=crop&w=450&q=70&fm=webp
+                "
+                type="image/webp"
+              />
+              <img
+                src="https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?auto=format&fit=crop&w=450&q=70"
+                alt="Festival des Films Documentaires"
+                class="festival-image"
+                loading="lazy"
+              />
+            </picture>
+          </div>
+          <div class="festival-content">
+            <div>
+              <h3 class="festival-name">Festival des Films Documentaires</h3>
+              <time class="festival-date">5-10 Janvier 2024</time>
+              <p class="festival-description">
+                Une sélection unique de documentaires qui met en lumière les
+                enjeux contemporains de l'Afrique et ouvre le dialogue sur les
+                défis sociétaux actuels.
+              </p>
+            </div>
+            <a href="#" class="cta-button">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              En savoir plus
+            </a>
+          </div>
+        </article>
+
+        <!-- Festival 3 -->
+        <article class="festival-card">
+          <div class="festival-media">
+            <picture>
+              <source
+                srcset="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=400&h=600&q=80&fm=webp"
+                type="image/webp"
+              />
+              <img
+                src="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=400&h=600&q=80"
+                alt="Festival du Court Métrage"
+                class="festival-image"
+                loading="lazy"
+              />
+            </picture>
+          </div>
+          <div class="festival-content">
+            <div>
+              <h3 class="festival-name">Festival du Court Métrage</h3>
+              <time class="festival-date">20-25 Février 2024</time>
+              <p class="festival-description">
+                Une plateforme de découverte pour les nouveaux talents du
+                cinéma sénégalais, mettant en valeur la créativité et
+                l'innovation à travers le format court.
+              </p>
+            </div>
+            <a href="#" class="cta-button">
+              <ion-icon name="information-circle-outline"></ion-icon>
+              En savoir plus
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: Partenaires -->
+  <section class="partners-section">
+    <h1 class="partners-title section-title">Partenaires</h1>
+    <div class="partner-grid">
+      <div class="partner-card">
+        <img
+          src="https://www.culture.gouv.sn/wp-content/uploads/2020/08/d8a255eea8e44a70b6c0f2ef13330f82.base_.image_.jpg"
+          alt="Logo du Ministère de la Culture"
+          class="partner-logo"
+        />
+        <span class="partner-name">Ministère de la Culture</span>
+      </div>
+
+      <div class="partner-card">
+        <img
+          src="https://www.culture.gouv.sn/wp-content/uploads/2019/08/LOGO-MINISTERE-CC-D2-Copie-1-780x450.png"
+          alt="Logo de la Direction de la Cinématographie du Sénégal"
+          class="partner-logo"
+        />
+        <span class="partner-name"
+          >Direction de la Cinématographie du Sénégal</span
+        >
+      </div>
+
+      <div class="partner-card">
+        <img
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoRClc6EjG3HKhPU3HLvog_W94XKa-qa8S8g&s"
+          alt="Logo de la Direction des Arts (Sénégal)"
+          class="partner-logo"
+        />
+        <span class="partner-name">Direction des Arts (Sénégal)</span>
+      </div>
+
+      <div class="partner-card">
+        <img
+          src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1200,h=630,fit=crop,f=jpeg/YNq2L76aZOiRG4p8/atacs-logo-m5KngGEvPEIWgqwl.png"
+          alt="Logo de l'Association des Techniciens et Artistes du Cinéma du Sénégal"
+          class="partner-logo"
+        />
+        <span class="partner-name"
+          >Association des Techniciens et Artistes du Cinéma du Sénégal
+          (ATACS)</span
+        >
+      </div>
+
+      <div class="partner-card">
+        <img
+          src="https://www.senegel.org/images/organisation/ambassade_france.jpg"
+          alt="Logo de l'Ambassade de France au Sénégal"
+          class="partner-logo"
+        />
+        <span class="partner-name">Ambassade de France au Sénégal</span>
+      </div>
+
+      <div class="partner-card">
+        <img
+          src="https://fepaci.africa/images/FEPACI_Logo.png"
+          alt="Logo de la Fédération Pan-Africaine des Cinéastes"
+          class="partner-logo"
+        />
+        <span class="partner-name"
+          >Fédération Pan-Africaine des Cinéastes (FEPACI)</span
+        >
+      </div>
+
+      <div class="partner-card">
+        <img
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC02n5KULFgM2hYl_HbkEtBfbYgtdYlFq1XA&s"
+          alt="Logo de la Confédération Internationale des Producteurs Audiovisuels"
+          class="partner-logo"
+        />
+        <span class="partner-name"
+          >Confédération Internationale des Producteurs Audiovisuels</span
+        >
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: Success Stories -->
+  <section class="success-stories-section section-alt" aria-label="Success Stories">
+    <div class="container">
+      <h2 class="section-title">Success Stories</h2>
+      <p class="section-description">Quelques chiffres sur les trophées et distinctions remportés par des sociétés membres du RESPAC.</p>
+
+      <div class="success-grid">
+        <article class="success-card">
+          <div class="success-icon" aria-hidden="true">
+            <ion-icon name="trophy-outline"></ion-icon>
+          </div>
+          <div class="success-value">30</div>
+          <div class="success-label">Trophées remportés</div>
+        </article>
+
+        <article class="success-card">
+          <div class="success-icon" aria-hidden="true">
+            <ion-icon name="globe-outline"></ion-icon>
+          </div>
+          <div class="success-value">18</div>
+          <div class="success-label">Distinctions internationales</div>
+        </article>
+
+        <article class="success-card">
+          <div class="success-icon" aria-hidden="true">
+            <ion-icon name="medal-outline"></ion-icon>
+          </div>
+          <div class="success-value">12</div>
+          <div class="success-label">Sociétés membres primées</div>
+        </article>
+
+        <article class="success-card">
+          <div class="success-icon" aria-hidden="true">
+            <ion-icon name="film-outline"></ion-icon>
+          </div>
+          <div class="success-value">45</div>
+          <div class="success-label">Sélections en festivals</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: Pourquoi devenir membre -->
+  <section class="member-benefits-section">
+    <div class="benefits-container">
+      <div class="benefits-content">
+        <!-- Colonne gauche -->
+        <div class="benefits-left">
+          <div class="benefits-header">
+            <h2 class="benefits-title section-title">
+              Pourquoi devenir membre ?
+            </h2>
+            <p class="benefits-description">
+              Rejoignez le RESPAC : formations, réseautage et accompagnement
+              pour vos projets audiovisuels.
+            </p>
+            <div class="cta-member">
+              <a href="/adherants" class="cta-button">
+                <ion-icon
+                  name="person-add-outline"
+                  aria-hidden="true"
+                ></ion-icon>
+                Je deviens membre
+              </a>
+            </div>
+          </div>
+        </div>
+        <!-- Colonne droite -->
+        <div class="benefits-right">
+          <!-- Avantage 1 -->
+          <div class="benefit-card">
+            <ion-icon
+              name="school-outline"
+              class="benefit-icon"
+              aria-hidden="true"
+            ></ion-icon>
+            <h3 class="benefit-title">Formation &<br>Développement</h3>
+            <ul class="benefit-list">
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Ateliers pratiques</li>
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Mentorat personnel</li>
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Certifications tech</li>
+            </ul>
+          </div>
+          <!-- Avantage 2 -->
+          <div class="benefit-card">
+            <ion-icon
+              name="people-outline"
+              class="benefit-icon"
+              aria-hidden="true"
+            ></ion-icon>
+            <h3 class="benefit-title">Réseau &<br>Opportunités</h3>
+            <ul class="benefit-list">
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Accès festivals</li>
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Rencontres pro</li>
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Coproductions</li>
+            </ul>
+          </div>
+          <!-- Avantage 3 -->
+          <div class="benefit-card">
+            <ion-icon
+              name="briefcase-outline"
+              class="benefit-icon"
+              aria-hidden="true"
+            ></ion-icon>
+            <h3 class="benefit-title">Accompagnement<br>Professionnel</h3>
+            <ul class="benefit-list">
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Support production</li>
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Conseils juridiques</li>
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Aide distribution</li>
+            </ul>
+          </div>
+          <!-- Avantage 4 -->
+          <div class="benefit-card">
+            <ion-icon
+              name="megaphone-outline"
+              class="benefit-icon"
+              aria-hidden="true"
+            ></ion-icon>
+            <h3 class="benefit-title">Promotion &<br>Visibilité</h3>
+            <ul class="benefit-list">
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Marketing ciblé</li>
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Promotion globale</li>
+              <li><ion-icon name="checkmark-circle-outline" class="benefit-list-icon"></ion-icon>Relations presse</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: Contact -->
+  <section class="relative">
+    <div class="contact-card contact-overlap contact-card--dark">
+      <div class="contact-grid">
+        <!-- Colonne gauche: infos contact -->
+        <div class="contact-info">
+          <div>
+            <h2 class="contact-left-title">Contactez-nous</h2>
+            <p class="contact-left-desc">
+              Un projet, une question ou une proposition de partenariat ?
+              Notre équipe vous répond rapidement.
+            </p>
+          </div>
+          <div class="contact-list">
+            <a
+              href="https://wa.me/221000000000"
+              class="contact-item"
+              target="_blank"
+              rel="noopener"
+              aria-label="Nous contacter sur WhatsApp"
+            >
+              <ion-icon
+                name="logo-whatsapp"
+                class="contact-item-icon"
+                aria-hidden="true"
+              ></ion-icon>
+              <div>
+                <div class="contact-item-title">WhatsApp</div>
+                <div class="contact-item-sub">+221 00 000 00 00</div>
+              </div>
+            </a>
+            <a
+              href="tel:+221000000000"
+              class="contact-item"
+              aria-label="Nous appeler"
+            >
+              <ion-icon
+                name="call-outline"
+                class="contact-item-icon"
+                aria-hidden="true"
+              ></ion-icon>
+              <div>
+                <div class="contact-item-title">Appel</div>
+                <div class="contact-item-sub">+221 00 000 00 00</div>
+              </div>
+            </a>
+            <a
+              href="mailto:contact@respac.sn"
+              class="contact-item"
+              aria-label="Nous envoyer un email"
+            >
+              <ion-icon
+                name="mail-outline"
+                class="contact-item-icon"
+                aria-hidden="true"
+              ></ion-icon>
+              <div>
+                <div class="contact-item-title">Email</div>
+                <div class="contact-item-sub">contact@respac.sn</div>
+              </div>
+            </a>
+            <a
+              href="https://maps.google.com/?q=Dakar%2C+S%C3%A9n%C3%A9gal"
+              class="contact-item"
+              target="_blank"
+              rel="noopener"
+              aria-label="Notre localisation"
+            >
+              <ion-icon
+                name="location-outline"
+                class="contact-item-icon"
+                aria-hidden="true"
+              ></ion-icon>
+              <div>
+                <div class="contact-item-title">Localisation</div>
+                <div class="contact-item-sub">Dakar, Sénégal</div>
+              </div>
+            </a>
+          </div>
+        </div>
+        <!-- Colonne droite: actions & horaires (formulaire retiré) -->
+        <div class="contact-actions">
+          <div class="contact-cta">
+            <p class="contact-cta-text">
+              Pour toute demande, proposition ou partenariat, contactez-nous
+              directement par email ou par téléphone. Notre équipe répond sous
+              48 heures.
+            </p>
+            <div class="contact-cta-buttons">
+              <a href="mailto:contact@respac.sn" class="cta-button">
+                <ion-icon name="mail-outline"></ion-icon>
+                Envoyer un email
+              </a>
+              <a href="tel:+221000000000" class="cta-button button-secondary">
+                <ion-icon name="call-outline"></ion-icon>
+                Appeler
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-hours">
+            <h3 class="contact-hours-title">Horaires</h3>
+            <p class="contact-hours-list">Lundi — Vendredi: 09:00 — 17:00</p>
+            <p class="contact-hours-note">Fermé le week-end</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+</BaseLayout>

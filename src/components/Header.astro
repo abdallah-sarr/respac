@@ -1,0 +1,87 @@
+---
+import { navItems, type NavId } from "../data/navigation";
+
+interface Props {
+  active?: NavId;
+}
+
+const { active } = Astro.props;
+---
+
+<header id="site-header" class="header-top" aria-label="En-tête du site">
+  <div class="header-content">
+    <button
+      id="mobile-menu-toggle"
+      class="mobile-menu-toggle"
+      aria-label="Ouvrir le menu"
+      type="button"
+    >
+      <ion-icon name="menu-outline" class="menu-icon-outline"></ion-icon>
+      <ion-icon name="close-outline" class="menu-icon-close"></ion-icon>
+    </button>
+    <div class="header-logo">
+      <a href="/">
+        <span class="logo-box">
+          <img src="/logo_respac.jpg" alt="RESPAC" class="logo-img" />
+        </span>
+        <span class="sr-only">RESPAC</span>
+      </a>
+    </div>
+    <nav class="header-nav tabs">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={["tab-link", { "tab-active": item.id === active }]}
+            data-tab={item.id}
+          >
+            <ion-icon class="tab-icon-outline" name={`${item.icon}-outline`} />
+            <ion-icon class="tab-icon-filled" name={item.icon} />
+            <span class="nav-text">{item.text}</span>
+            <span class="nav-subtext">{item.subtext}</span>
+          </a>
+        ))
+      }
+    </nav>
+    <div class="header-actions">
+      <a href="/adherants" class="cta-button desktop-only">
+        <ion-icon name="person-add-outline"></ion-icon>
+        Adhérer
+      </a>
+      <button
+        id="theme-toggle"
+        aria-label="Basculer thème clair/sombre"
+        class="theme-toggle-square"
+        type="button"
+      >
+        <ion-icon name="moon-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu mobile -->
+  <div id="mobile-menu" class="mobile-menu" aria-label="Menu mobile">
+    <nav class="mobile-nav">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={["mobile-nav-item", { active: item.id === active }]}
+            data-tab={item.id}
+          >
+            <ion-icon name={`${item.icon}-outline`} />
+            <div class="mobile-nav-text">
+              <span class="mobile-nav-title">{item.mobileTitle}</span>
+            </div>
+          </a>
+        ))
+      }
+      <a href="/adherants" class="mobile-nav-item mobile-cta">
+        <ion-icon name="person-add-outline"></ion-icon>
+        <div class="mobile-nav-text">
+          <span class="mobile-nav-title">Adhérer au RESPAC</span>
+        </div>
+      </a>
+    </nav>
+  </div>
+</header>
