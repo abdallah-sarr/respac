@@ -6,7 +6,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import NewsCard from "../../components/NewsCard.astro";
 import MemberCard from "../../components/MemberCard.astro";
-import { getActualites, getMembres } from "../../lib/content";
+import { Image } from "astro:assets";
+import Photo from "../../components/Photo.astro";
+import { getPhoto } from "../../data/photos";
+import { getActualites, getMembres, posterFor } from "../../lib/content";
 import { formatDate, isoDate } from "../../lib/format";
 import { site } from "../../data/site";
 
@@ -21,6 +24,8 @@ interface Props {
 const { item } = Astro.props;
 const { title, date, summary, tags, source, members } = item.data;
 const { Content } = await render(item);
+const photo = getPhoto(item.data.photo);
+const poster = posterFor(item.data.film);
 
 const membres = (await getMembres()).filter((m) => members.includes(m.id));
 const autres = (await getActualites()).filter((a) => a.id !== item.id).slice(0, 3);
@@ -47,6 +52,15 @@ const jsonLd = {
 
   <article class="section-tight">
     <div class="container-narrow">
+      {photo && <Photo photo={photo} class="article-photo" sizes="(min-width: 800px) 780px, 100vw" widths={[480, 800, 1200, 1600]} loading="eager" />}
+      {
+        poster && (
+          <figure class="article-poster">
+            <Image src={poster} alt={`Affiche du film`} widths={[360]} sizes="220px" loading="eager" />
+            <figcaption>Affiche du film (Pathé Dakar)</figcaption>
+          </figure>
+        )
+      }
       <p class="lead summary">{summary}</p>
       <div class="prose mt-l">
         <Content />
@@ -88,7 +102,7 @@ const jsonLd = {
           <h2 id="autres" class="h">À lire aussi</h2>
           <div class="grid">
             {autres.map((a) => (
-              <NewsCard item={a} />
+              <NewsCard item={a} visual />
             ))}
           </div>
         </div>
@@ -104,13 +118,33 @@ const jsonLd = {
     align-items: center;
     gap: var(--space-xs) var(--space-s);
     margin-top: var(--space-l);
-    font-weight: 700;
+    font-weight: 600;
+  }
+  .container-narrow :global(.article-photo) {
+    aspect-ratio: 16 / 9;
+    margin-bottom: var(--space-xl);
+    border-radius: var(--radius-l);
+  }
+  .article-poster {
+    float: right;
+    width: min(40%, 220px);
+    margin: 0 0 var(--space-m) var(--space-l);
+  }
+  .article-poster :global(img) {
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-m);
+  }
+  .article-poster figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--text-subtle);
   }
   .summary {
     color: var(--text);
     font-weight: 600;
   }
   .source {
+    clear: both;
     margin-top: var(--space-2xl);
     align-items: flex-start;
     gap: var(--space-m);

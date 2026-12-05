@@ -64,6 +64,10 @@ const actualites = defineCollection({
     tags: z.array(z.string()).default([]),
     source,
     members: z.array(z.string()).default([]),
+    /** Photo d’illustration (clé de src/data/photos.ts). */
+    photo: z.string().optional(),
+    /** Film du programme Pathé dont l’affiche illustre l’article (slug). */
+    film: z.string().optional(),
   }),
 });
 
@@ -81,6 +85,8 @@ const agenda = defineCollection({
     description: z.string(),
     website: z.url().optional(),
     source,
+    /** Photo d’illustration (clé de src/data/photos.ts). */
+    photo: z.string().optional(),
   }),
 });
 

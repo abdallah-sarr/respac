@@ -1,4 +1,5 @@
 - id: dakar-court-2026
+  photo: musee-civilisations-noires
   title: "Dakar Court — 9e Festival international du court métrage de Dakar"
   category: "Festival"
   start: 2026-12-08
@@ -11,6 +12,7 @@
   source: { name: "Au Sénégal", url: "https://au-senegal.com/festival-international-du-court-metrage-de-dakar-9e-edition,18647.html?lang=fr" }
 
 - id: dakar-court-marche-2026
+  photo: musee-civilisations-noires-2
   title: "Marché du film de Dakar Court et salon Afrikort"
   category: "Marché du film"
   start: 2026-12-09
@@ -22,6 +24,7 @@
   source: { name: "Au Sénégal", url: "https://au-senegal.com/festival-international-du-court-metrage-de-dakar-9e-edition,18647.html?lang=fr" }
 
 - id: jcc-2026
+  photo: jcc-ouverture
   title: "37es Journées cinématographiques de Carthage (JCC)"
   category: "Festival"
   start: 2026-12-12
@@ -33,6 +36,7 @@
   source: { name: "La Presse (Tunisie)", url: "https://www.lapresse.tn/2026/11/18/jcc-2026-une-competition-aux-couleurs-arabes-et-africaines/" }
 
 - id: adiola-festival-2026
+  photo: casamance-fete
   title: "ADIOLA Festival — 1re édition"
   category: "Festival"
   start: 2026-12-18
@@ -43,6 +47,7 @@
   source: { name: "Au Sénégal", url: "https://au-senegal.com/festivals-et-evenements-au-senegal-ou-sortir-et-voyager-en-decembre-2026,18631.html?lang=fr" }
 
 - id: fespaco-2027
+  photo: fespaco-siege
   title: "30e FESPACO — Festival panafricain du cinéma et de la télévision de Ouagadougou"
   category: "Festival"
   start: 2027-03-20
@@ -53,6 +58,7 @@
   source: { name: "APS", url: "https://aps.sn/la-30eme-edition-du-fespaco-aura-lieu-du-20-au-27-mars-2027-officiel/" }
 
 - id: made-in-dakar-avant-premiere
+  photo: pathe-dakar-neon
   title: "Avant-première de « Made in Dakar, 25 ans de mode africaine »"
   category: "Avant-première"
   start: 2026-12-02
@@ -63,6 +69,7 @@
   source: { name: "Au Sénégal", url: "https://au-senegal.com/festivals-et-evenements-au-senegal-ou-sortir-et-voyager-en-decembre-2026,18631.html?lang=fr" }
 
 - id: salon-cinema-photographie-saint-louis-2026
+  photo: saint-louis-pont-faidherbe
   title: "Salon international Cinéma & Photographie — 2e édition"
   category: "Salon"
   start: 2026-11-26
@@ -83,6 +90,7 @@
   source: { name: "Au Sénégal", url: "https://au-senegal.com/festival-image-et-vie-2026-le-cinema-au-coeur-des-enjeux-environnementaux,18607.html?lang=fr" }
 
 - id: cannes-marche-du-film-2026
+  photo: cannes-palais
   title: "Marché du Film du Festival de Cannes"
   category: "Marché du film"
   start: 2026-05-12

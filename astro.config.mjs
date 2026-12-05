@@ -30,7 +30,7 @@ export default defineConfig({
       provider: fontProviders.fontsource(),
       name: "Raleway",
       cssVariable: "--font-raleway",
-      weights: ["300 800"],
+      weights: ["300 600"],
       styles: ["normal"],
       subsets: ["latin", "latin-ext"],
       fallbacks: ["system-ui", "sans-serif"],

@@ -1,31 +1,115 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import Photo from "./Photo.astro";
+import { getPhoto } from "../data/photos";
+import { posterFor } from "../lib/content";
 import { formatDate, isoDate } from "../lib/format";
 
 interface Props {
   item: CollectionEntry<"actualites">;
   headingLevel?: "h2" | "h3";
   featured?: boolean;
+  /** Affiche la photo ou l'affiche associée à l'actualité. */
+  visual?: boolean;
+  sizes?: string;
 }
-const { item, headingLevel: H = "h3", featured = false } = Astro.props;
+const { item, headingLevel: H = "h3", featured = false, visual = false, sizes = "(min-width: 900px) 33vw, 100vw" } = Astro.props;
 const { title, date, summary, tags, source } = item.data;
+const photo = visual ? getPhoto(item.data.photo) : undefined;
+const poster = visual && !photo ? posterFor(item.data.film) : undefined;
+const hasMedia = Boolean(photo || poster);
 ---
 
-<article class:list={["card", "card-link", "news", { featured }]}>
-  <div class="meta">
-    <time datetime={isoDate(date)}>{formatDate(date)}</time>
-    {tags[0] && <span class="chip chip-accent">{tags[0]}</span>}
+<article class:list={["card", "card-link", "news", { featured, "has-media": hasMedia }]}>
+  {
+    hasMedia && (
+      <div class="media">
+        {photo && <Photo photo={photo} sizes={sizes} widths={[480, 800, 1200]} decorative />}
+        {poster && (
+          <div class="poster-media">
+            <Image src={poster} alt="" widths={[240, 360]} sizes="240px" class="poster-bg" />
+            <Image src={poster} alt="" widths={[240, 360]} sizes="200px" class="poster-fg" />
+          </div>
+        )}
+      </div>
+    )
+  }
+  <div class="content">
+    <div class="meta">
+      <time datetime={isoDate(date)}>{formatDate(date)}</time>
+      {tags[0] && <span class="chip chip-accent">{tags[0]}</span>}
+    </div>
+    <H class="title">
+      <a href={`/actualites/${item.id}`} class="stretched">{title}</a>
+    </H>
+    <p class="summary">{summary}</p>
+    <p class="source">Source : {source.name}</p>
   </div>
-  <H class="title">
-    <a href={`/actualites/${item.id}`} class="stretched">{title}</a>
-  </H>
-  <p class="summary">{summary}</p>
-  <p class="source">Source : {source.name}</p>
 </article>
 
 <style>
   .news {
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
     gap: var(--space-s);
+    flex: 1;
+    padding: var(--space-l);
+  }
+  .media {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .media :global(.photo) {
+    height: 100%;
+  }
+  .media :global(img) {
+    transition: transform 0.6s var(--ease);
+  }
+  .news:hover .media :global(img) {
+    transform: scale(1.04);
+  }
+  @media (min-width: 800px) {
+    .featured.has-media {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+    }
+    .featured .media {
+      aspect-ratio: auto;
+      min-height: 340px;
+    }
+    .featured .content {
+      padding: var(--space-xl);
+      justify-content: center;
+    }
+  }
+  .poster-media {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: #111;
+  }
+  .poster-media :global(.poster-bg) {
+    position: absolute;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+    filter: blur(18px) brightness(0.6);
+  }
+  .poster-media :global(.poster-fg) {
+    position: relative;
+    height: 88%;
+    width: auto;
+    margin: 3% auto 0;
+    border-radius: 6px;
+    box-shadow: 0 12px 30px -8px rgb(0 0 0 / 0.7);
   }
   .meta {
     display: flex;

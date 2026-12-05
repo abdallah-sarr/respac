@@ -37,7 +37,7 @@ for (const e of upcoming) {
               <h3 class="month-title">{month}</h3>
               <div class="events">
                 {events.map((e) => (
-                  <EventCard event={e} />
+                  <EventCard event={e} visual />
                 ))}
               </div>
             </section>
@@ -92,7 +92,7 @@ for (const e of upcoming) {
   .events {
     display: grid;
     gap: var(--space-m);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   }
   .h {
     font-size: var(--step-2);

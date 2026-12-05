@@ -1,3 +1,4 @@
+import type { ImageMetadata } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { isUpcoming } from "./format";
 
@@ -45,3 +46,7 @@ export function displayTitle(title: string) {
   const lower = title.toLocaleLowerCase("fr");
   return lower.charAt(0).toLocaleUpperCase("fr") + lower.slice(1);
 }
+
+/** Affiches des films (relevées sur pathe.sn), indexées par slug. */
+const posters = import.meta.glob<{ default: ImageMetadata }>("../assets/films/*.jpg", { eager: true });
+export const posterFor = (slug?: string) => (slug ? posters[`../assets/films/${slug}.jpg`]?.default : undefined);

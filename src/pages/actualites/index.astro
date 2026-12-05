@@ -23,12 +23,12 @@ const [une, ...autres] = actualites;
       {
         une && (
           <div class="une">
-            <NewsCard item={une} headingLevel="h2" featured />
+            <NewsCard item={une} headingLevel="h2" featured visual sizes="(min-width: 1200px) 1200px, 100vw" />
           </div>
         )
       }
       <div class="grid list">
-        {autres.map((a) => <NewsCard item={a} headingLevel="h2" />)}
+        {autres.map((a) => <NewsCard item={a} headingLevel="h2" visual />)}
       </div>
       <p class="note muted">
         Les résumés sont rédigés par le RESPAC à partir des articles cités ; les textes complets appartiennent à leurs
@@ -43,7 +43,6 @@ const [une, ...autres] = actualites;
     margin-bottom: var(--space-l);
   }
   .une :global(.card) {
-    padding: var(--space-xl);
     border-top: 5px solid var(--red);
   }
   .une :global(.summary) {

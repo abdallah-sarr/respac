@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { ExternalLink, MapPin } from "@lucide/astro";
+import Photo from "./Photo.astro";
+import { getPhoto } from "../data/photos";
 import { formatDate, formatRange, isoDate } from "../lib/format";
 
 interface Props {
@@ -8,9 +10,14 @@ interface Props {
   headingLevel?: "h2" | "h3";
   compact?: boolean;
   past?: boolean;
+  /** Carte illustrée : la photo du lieu en tête, si elle existe. */
+  visual?: boolean;
+  sizes?: string;
 }
-const { event, headingLevel: H = "h3", compact = false, past = false } = Astro.props;
+const { event, headingLevel: H = "h3", compact = false, past = false, sizes } = Astro.props;
 const { title, category, start, end, city, country, venue, description, website, source } = event.data;
+const photo = getPhoto(event.data.photo);
+const visual = Astro.props.visual && !compact;
 
 const day = (d: Date) => formatDate(d, { day: "numeric" });
 const month = formatDate(start, { month: "short" }).replace(".", "");
@@ -31,7 +38,20 @@ const jsonLd = {
 };
 ---
 
-<article class:list={["card", "event", { compact, past }]}>
+<article class:list={["card", "event", { compact, past, visual }]}>
+  {
+    visual && (
+      <div class="media">
+        {photo ? (
+          <Photo photo={photo} sizes={sizes ?? "(min-width: 900px) 33vw, 100vw"} widths={[480, 800, 1200]} decorative />
+        ) : (
+          <div class="no-photo" aria-hidden="true">
+            <span>{city}</span>
+          </div>
+        )}
+      </div>
+    )
+  }
   <div class="stub" aria-hidden="true">
     <span class="days">{days}</span>
     <span class="month">{month}</span>
@@ -69,6 +89,61 @@ const jsonLd = {
     flex-direction: row;
     align-items: flex-start;
     gap: var(--space-l);
+  }
+
+  /* Variante illustrée */
+  .visual {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .media {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+  }
+  .media :global(.photo) {
+    height: 100%;
+  }
+  .media :global(img) {
+    transition: transform 0.6s var(--ease);
+  }
+  .visual:hover .media :global(img) {
+    transform: scale(1.04);
+  }
+  .no-photo {
+    display: grid;
+    place-items: end start;
+    height: 100%;
+    padding: var(--space-l);
+    background:
+      radial-gradient(80% 90% at 100% 0%, rgb(229 9 20 / 0.55), transparent 70%),
+      linear-gradient(160deg, #1d1d23, #0b0b0d);
+    color: #fff;
+    font-size: var(--step-2);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .visual .stub {
+    position: absolute;
+    top: var(--space-m);
+    left: var(--space-m);
+    z-index: 1;
+    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.6);
+  }
+  .visual .stub::before,
+  .visual .stub::after {
+    background: transparent;
+  }
+  .visual .body {
+    padding: var(--space-l);
+    flex: 1;
+  }
+  .visual .links {
+    margin-top: auto;
+    padding-top: var(--space-xs);
   }
   .stub {
     flex: none;
@@ -108,13 +183,13 @@ const jsonLd = {
   }
   .days {
     font-size: 1.35rem;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.02em;
   }
   .month {
     margin-top: 0.2rem;
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
@@ -138,7 +213,7 @@ const jsonLd = {
     font-size: var(--step-0);
   }
   .when {
-    font-weight: 700;
+    font-weight: 600;
   }
   .where {
     display: flex;
@@ -163,20 +238,20 @@ const jsonLd = {
     margin-top: var(--space-xs);
   }
   @media (max-width: 420px) {
-    .event:not(.compact) {
+    .event:not(.compact, .visual) {
       flex-direction: column;
     }
-    .event:not(.compact) .stub {
+    .event:not(.compact, .visual) .stub {
       grid-auto-flow: column;
       gap: 0.5rem;
       width: auto;
       padding: 0.5rem 0.9rem;
     }
-    .event:not(.compact) .stub::before,
-    .event:not(.compact) .stub::after {
+    .event:not(.compact, .visual) .stub::before,
+    .event:not(.compact, .visual) .stub::after {
       display: none;
     }
-    .event:not(.compact) .stub span {
+    .event:not(.compact, .visual) .stub span {
       margin: 0;
     }
   }
