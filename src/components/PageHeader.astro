@@ -52,7 +52,7 @@ const titleParts = title.split(/(\S*\p{L}-\p{L}\S*)/u);
 <header class:list={["page-header", { "has-visual": visual }]} data-visual={visual}>
   <div class="band ph-band">
     <div class="container ph-grid">
-      <div class="ph-text on-dark">
+      <div class="ph-text on-dark" data-reveal>
         {
           crumbs && crumbs.length > 0 && (
             <nav aria-label="Fil d’Ariane" class="crumbs">
@@ -115,7 +115,6 @@ const titleParts = title.split(/(\S*\p{L}-\p{L}\S*)/u);
     --pad-b: var(--space-2xl);
     --overhang: 0px;
     --tile-w: 11rem;
-    padding-top: var(--inset);
   }
   .page-header.has-visual {
     --overhang: clamp(2.25rem, 1.5rem + 2.5vw, 4.5rem);
@@ -123,7 +122,6 @@ const titleParts = title.split(/(\S*\p{L}-\p{L}\S*)/u);
   }
   .ph-band {
     padding-block: var(--space-xl) var(--pad-b);
-    border-bottom: 3px solid var(--red);
   }
   .ph-grid {
     display: grid;
@@ -144,7 +142,7 @@ const titleParts = title.split(/(\S*\p{L}-\p{L}\S*)/u);
     font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.7rem);
     font-weight: 700;
     line-height: 1.04;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
   h1.long {
     max-width: 34ch;
@@ -197,19 +195,13 @@ const titleParts = title.split(/(\S*\p{L}-\p{L}\S*)/u);
   .ph-frame {
     position: relative;
   }
-  .ph-frame::before {
-    content: "";
-    position: absolute;
-    inset: calc(-1 * var(--space-s)) calc(-1 * var(--space-s)) var(--space-s) var(--space-s);
-    border: 2px solid var(--red);
-    pointer-events: none;
-  }
   .ph-tile {
     position: relative;
     display: grid;
     place-items: center;
     aspect-ratio: 4 / 3;
     overflow: hidden;
+    border-radius: var(--radius-l);
     box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.6);
   }
   .ph-illu {

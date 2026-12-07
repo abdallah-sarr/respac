@@ -88,7 +88,7 @@ const secteur = [
   <section class="hero">
     <div class="hero-band">
       <div class="container hero-grid">
-        <div class="hero-text">
+        <div class="hero-text" data-reveal>
           <p class="eyebrow">{site.name} · Sénégal</p>
           <h1>{accroche}</h1>
           <p class="hero-lead">{site.fullName}.</p>
@@ -97,7 +97,7 @@ const secteur = [
             <a href="/le-respac" class="btn btn-ghost-light">En savoir plus</a>
           </div>
         </div>
-        <div class="hero-visual">
+        <div class="hero-visual" data-reveal="right">
           <div class="hero-frame">
             <Photo
               photo={photos["monument-sembene"]}
@@ -148,7 +148,7 @@ const secteur = [
       <a href="/le-respac" class="btn btn-ink btn-small">En savoir plus</a>
     </div>
     <Fragment slot="wide">
-      <h3 class="title-chevrons wide-title">Nos objectifs</h3>
+      <h3 class="title-center wide-title">Nos objectifs</h3>
       <Missions headingLevel="h4" />
     </Fragment>
   </Chapter>
@@ -175,7 +175,7 @@ const secteur = [
       <a href="/membres" class="btn btn-ink btn-small">Voir tous les membres</a>
     </div>
     <Fragment slot="wide">
-      <h3 class="title-chevrons wide-title">Liste des entreprises</h3>
+      <h3 class="title-center wide-title">Liste des entreprises</h3>
       <ul role="list" class="logo-wall" data-stagger>
         {
           withLogo.map((m) => (
@@ -410,7 +410,7 @@ const secteur = [
   <!-- Partenaires -->
   <section class="section partners-section" aria-labelledby="partenaires-titre">
     <div class="container">
-      <h2 id="partenaires-titre" class="title-chevrons partners-title">Partenaires</h2>
+      <h2 id="partenaires-titre" class="title-center partners-title">Partenaires</h2>
       <ul role="list" class="partners" data-stagger>
         {
           partenaires.map((p) => (
@@ -498,10 +498,10 @@ const secteur = [
     padding: 0.2em 0.6em;
     background: var(--ink);
     color: var(--on-ink);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    text-transform: none;
     line-height: 1.4;
   }
   .tag-red {
@@ -639,10 +639,10 @@ const secteur = [
   .breve time {
     display: block;
     margin-top: var(--space-xs);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-transform: none;
     color: var(--text-subtle);
   }
   .arrow-list {
@@ -726,8 +726,8 @@ const secteur = [
   .more span {
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    text-transform: none;
   }
 
   /* ---------- Sorties de films (salle obscure) ---------- */
@@ -746,10 +746,10 @@ const secteur = [
     border-top: var(--rule);
   }
   .rail-head h3 {
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-transform: none;
   }
   .rail-nav {
     display: flex;
@@ -905,10 +905,10 @@ const secteur = [
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-transform: none;
     color: var(--accent);
   }
   .law-kind :global(svg) {
@@ -976,8 +976,8 @@ const secteur = [
   .wordmark .state {
     font-size: 0.66rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    text-transform: none;
     color: #5d5955;
   }
   .wordmark .wm-name {
@@ -1007,19 +1007,15 @@ const secteur = [
 
   /* ---------- Héros ---------- */
   .hero {
-    --inset: clamp(0.5rem, 1.2vw, 1rem);
     --overhang: clamp(3rem, 2rem + 5vw, 7.5rem);
     --ticket-hang: 4.5rem;
-    padding-top: var(--inset);
   }
   .hero-band {
     --text: #f3f2f0;
     --text-muted: #b9b5af;
-    margin-inline: var(--inset);
     padding-top: var(--space-2xl);
     background: light-dark(#0b0b0d, #1b1b20);
     color: var(--text);
-    border-bottom: 3px solid var(--red);
   }
   .hero-grid {
     display: grid;
@@ -1037,7 +1033,7 @@ const secteur = [
     font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.7rem);
     font-weight: 700;
     line-height: 1.04;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
     max-width: 17ch;
     text-wrap: balance;
   }
@@ -1066,16 +1062,11 @@ const secteur = [
   .hero-frame {
     position: relative;
   }
-  .hero-frame::before {
-    content: "";
-    position: absolute;
-    inset: calc(-1 * var(--space-s)) calc(-1 * var(--space-s)) var(--space-s) var(--space-s);
-    border: 2px solid var(--red);
-    pointer-events: none;
-  }
   .hero-frame :global(.hero-photo) {
     position: relative;
     aspect-ratio: 4 / 3;
+    border-radius: var(--radius-l);
+    overflow: hidden;
     box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.55);
   }
   .hero-frame :global(.hero-photo img) {
@@ -1084,6 +1075,7 @@ const secteur = [
   .ticket {
     position: relative;
     z-index: 2;
+    border-radius: var(--radius-l);
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
@@ -1106,10 +1098,10 @@ const secteur = [
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    text-transform: none;
     color: #c4060e;
   }
   .ticket-label :global(svg) {
@@ -1150,10 +1142,10 @@ const secteur = [
   }
   .stats span {
     margin-top: 0.35rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    text-transform: none;
     color: var(--text-muted);
     line-height: 1.3;
   }

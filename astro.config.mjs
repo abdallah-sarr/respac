@@ -25,17 +25,17 @@ export default defineConfig({
 
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
 
-  // Raleway servie par le site (paquet @fontsource-variable/raleway) : le build ne dépend d'aucun service de polices.
+  // Instrument Sans servie par le site (paquet @fontsource-variable/instrument-sans) : le build ne dépend d'aucun service de polices.
   fonts: [
     {
       provider: fontProviders.local(),
-      name: "Raleway",
-      cssVariable: "--font-raleway",
+      name: "Instrument Sans",
+      cssVariable: "--font-instrument",
       fallbacks: ["system-ui", "sans-serif"],
       options: {
         variants: [
           {
-            src: ["./node_modules/@fontsource-variable/raleway/files/raleway-latin-wght-normal.woff2"],
+            src: ["./node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2"],
             weight: "100 900",
             style: "normal",
             unicodeRange: [
@@ -45,7 +45,7 @@ export default defineConfig({
             ],
           },
           {
-            src: ["./node_modules/@fontsource-variable/raleway/files/raleway-latin-ext-wght-normal.woff2"],
+            src: ["./node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-normal.woff2"],
             weight: "100 900",
             style: "normal",
             unicodeRange: [

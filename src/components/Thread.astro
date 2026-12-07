@@ -2,6 +2,7 @@
 /**
  * Fil rouge entre deux chapitres : une courbe pointillée qui va du côté de l'illustration
  * du chapitre précédent vers celui de la suivante. Ligne droite sur mobile.
+ * Le tracé se révèle au défilement (scripts/motion.ts) à travers un masque plein, pour garder le pointillé net.
  */
 interface Props {
   from: "left" | "right";
@@ -9,12 +10,20 @@ interface Props {
 }
 const { from, class: className } = Astro.props;
 const d = from === "left" ? "M210 0C210 70 790 30 790 100" : "M790 0C790 70 210 30 210 100";
+// Identifiant du masque, unique par fil (plusieurs fils par page)
+const maskId = `fil-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
 <div class:list={["thread", className]} data-from={from} data-reveal="draw" aria-hidden="true">
   <svg viewBox="0 0 1000 100" preserveAspectRatio="none" class="curve">
-    <path d={d} vector-effect="non-scaling-stroke"></path>
+    <defs>
+      <mask id={maskId} maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="300">
+        <path class="mask-path" d={d} />
+      </mask>
+    </defs>
+    <path class="dotted" d={d} mask={`url(#${maskId})`} vector-effect="non-scaling-stroke" />
   </svg>
+  <span class="line"></span>
   <span class="dot dot-start"></span>
   <span class="dot dot-end"></span>
 </div>
@@ -29,8 +38,8 @@ const d = from === "left" ? "M210 0C210 70 790 30 790 100" : "M790 0C790 70 210 
   .curve {
     display: none;
   }
-  .thread::before {
-    content: "";
+  /* Mobile : une ligne pointillée verticale */
+  .line {
     position: absolute;
     left: 50%;
     top: 0;
@@ -40,38 +49,18 @@ const d = from === "left" ? "M210 0C210 70 790 30 790 100" : "M790 0C790 70 210 
   .dot {
     display: none;
   }
-  path {
+  .dotted {
     fill: none;
     stroke: var(--red);
     stroke-width: 2;
     stroke-dasharray: 3 9;
     stroke-linecap: round;
   }
-
-  /* Le fil se dessine quand il entre dans la fenêtre, du chapitre précédent vers le suivant */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.reveal) .thread::before,
-    :global(.reveal) .curve {
-      transition: clip-path 1.6s var(--ease) 0.1s;
-    }
-    :global(.reveal) .dot {
-      transition: scale 0.5s var(--ease);
-    }
-    :global(.reveal) .dot-end {
-      transition-delay: 1.2s;
-    }
-    :global(.reveal) .thread:not(.in)::before {
-      clip-path: inset(0 0 100% 0);
-    }
-    :global(.reveal) .thread:not(.in) .curve {
-      clip-path: inset(0 100% 0 0);
-    }
-    :global(.reveal) .thread[data-from="right"]:not(.in) .curve {
-      clip-path: inset(0 0 0 100%);
-    }
-    :global(.reveal) .thread:not(.in) .dot {
-      scale: 0;
-    }
+  /* Le masque, tracé au défilement, révèle le pointillé */
+  .mask-path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 12;
   }
 
   @media (min-width: 900px) {
@@ -79,7 +68,7 @@ const d = from === "left" ? "M210 0C210 70 790 30 790 100" : "M790 0C790 70 210 
       height: clamp(90px, 9vw, 140px);
       margin-block: calc(-1 * var(--space-xl));
     }
-    .thread::before {
+    .line {
       display: none;
     }
     .curve {

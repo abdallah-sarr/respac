@@ -18,7 +18,6 @@ const reel = (cx: number, cy: number, r: number) =>
     })
     .join("");
 
-const sparkle = (x: number, y: number, s = 7) => `<path class="r" d="M${x} ${y - s}v${2 * s}M${x - s} ${y}h${2 * s}"/>`;
 
 export const illustrations = {
   /** Le réseau : les professionnels reliés autour du RESPAC (étoile du drapeau au centre). */
@@ -31,7 +30,7 @@ export const illustrations = {
     <circle class="p" cx="240" cy="184" r="50"/>
     <circle class="r" cx="240" cy="184" r="40"/>
     <path class="gf" d="M240.0 160.0 L245.9 175.9 L262.8 176.6 L249.5 187.1 L254.1 203.4 L240.0 194.0 L225.9 203.4 L230.5 187.1 L217.2 176.6 L234.1 175.9Z"/>
-    ${sparkle(318, 168)}${sparkle(168, 52, 5)}
+    
   `,
 
   /** La production : caméra sur trépied et sa pellicule. */
@@ -48,7 +47,7 @@ export const illustrations = {
     <path d="M356 150v88"/>
     <circle class="rf" cx="172" cy="170" r="7"/>
     <path d="M190 214h70"/>
-    ${sparkle(398, 112)}${sparkle(116, 170, 5)}
+    
   `,
 
   /** L'actualité : la une d'un journal et un micro. */
@@ -65,7 +64,7 @@ export const illustrations = {
     <rect class="p" x="350" y="136" width="44" height="88" rx="22"/>
     <path d="M350 168h44M350 186h44"/>
     <path class="r" d="M350 204h44"/>
-    ${sparkle(86, 104)}${sparkle(420, 98, 5)}
+    
   `,
 
   /** L'agenda : un calendrier et un billet de festival. */
@@ -87,7 +86,7 @@ export const illustrations = {
       <path d="M322 214h70M322 232h52M322 250h62"/>
       <path class="gf" d="M282.0 222.0 L284.4 228.2 L291.0 228.4 L285.8 232.6 L287.6 238.9 L282.0 235.3 L276.4 238.9 L278.2 232.6 L273.0 228.4 L279.6 228.2Z"/>
     </g>
-    ${sparkle(400, 120)}${sparkle(70, 300, 5)}
+    
   `,
 
   /** Les salles : un projecteur et son faisceau sur l'écran. */
@@ -104,7 +103,7 @@ export const illustrations = {
     <rect class="p" x="368" y="94" width="70" height="210"/>
     <path class="rf" d="M368 94h70v18h-70z"/>
     <path class="r" d="M380 126v164M426 126v164"/>
-    ${sparkle(300, 70)}${sparkle(276, 320, 5)}
+    
   `,
 
   /** Le cadre légal : la balance et le texte de loi. */
@@ -120,7 +119,7 @@ export const illustrations = {
     <path d="M122 132 92 206M122 132l30 74M358 104l-30 74M358 104l30 74"/>
     <path class="p" d="M84 206h76a38 26 0 0 1-76 0z"/>
     <path class="p" d="M320 178h76a38 26 0 0 1-76 0z"/>
-    ${sparkle(160, 64, 6)}${sparkle(420, 120, 5)}
+    
   `,
 
   /** Tourner au Sénégal : le baobab, le soleil et le repère de tournage. */
@@ -140,7 +139,7 @@ export const illustrations = {
     <path class="rf" d="M330 262c-20-26-30-40-30-56a30 30 0 0 1 60 0c0 16-10 30-30 56z"/>
     <circle class="p" cx="330" cy="206" r="10"/>
     <ellipse class="r" cx="330" cy="282" rx="18" ry="5"/>
-    ${sparkle(92, 92, 6)}
+    
   `,
 
   /** L'économie du secteur : croissance, recettes et billetterie. */
@@ -160,7 +159,7 @@ export const illustrations = {
       <path class="yf" d="M66 250v-14a30 10 0 0 1 60 0v14"/>
       <ellipse class="yf" cx="96" cy="222" rx="30" ry="10"/>
     </g>
-    ${sparkle(410, 70, 6)}${sparkle(86, 150, 5)}
+    
   `,
 
   /** L'adhésion : la carte de membre du RESPAC. */
@@ -179,7 +178,7 @@ export const illustrations = {
     <circle class="p" cx="364" cy="268" r="34"/>
     <circle class="r" cx="364" cy="268" r="26"/>
     <path class="r" d="M352 268l9 9 17-18"/>
-    ${sparkle(110, 70, 6)}${sparkle(424, 180, 5)}
+    
   `,
 
   /** Le contact : l'enveloppe, la bulle de dialogue et l'avion de papier. */
@@ -192,7 +191,7 @@ export const illustrations = {
     <path class="p" d="M169 44l-31.5 90-18-40.5L79 75.5z"/>
     <path d="M169 44l-49.5 49.5"/>
     <path class="r" stroke-dasharray="2 10" d="M72 88c-22 16-30 38-22 62"/>
-    ${sparkle(410, 230, 6)}
+    
   `,
 } as const;
 
