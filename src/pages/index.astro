@@ -84,42 +84,48 @@ const secteur = [
 ---
 
 <BaseLayout>
-  <!-- Héros : la scène, encadrée (pas pleine largeur), avec le monument à Ousmane Sembène -->
+  <!-- Héros : un bandeau sombre sur toute la largeur (légèrement en retrait des bords),
+       à la hauteur du texte ; la photo du monument Sembène est posée dessus et déborde en bas. -->
   <section class="hero">
-    <div class="container">
-      <div class="stage">
-        <Photo
-          photo={photos["monument-sembene"]}
-          class="stage-photo"
-          sizes="(min-width: 900px) 760px, 100vw"
-          widths={[640, 960, 1280, 1600]}
-          loading="eager"
-          creditAt="top"
-        />
-        <div class="stage-text">
+    <div class="hero-band">
+      <div class="container hero-grid">
+        <div class="hero-text">
           <p class="eyebrow">{site.name} · Sénégal</p>
           <h1>{accroche}</h1>
-          <p class="stage-lead">{site.fullName}.</p>
+          <p class="hero-lead">{site.fullName}.</p>
           <div class="cta">
             <a href="/adherer" class="btn btn-primary">Adhérer <ArrowRight aria-hidden="true" /></a>
             <a href="/le-respac" class="btn btn-ghost-light">En savoir plus</a>
           </div>
         </div>
-        {
-          next && (
-            <a href="/agenda" class="ticket">
-              <span class="ticket-label">
-                <CalendarDays aria-hidden="true" /> Prochain rendez-vous
-              </span>
-              <span class="ticket-title">{next.data.title}</span>
-              <span class="ticket-meta">
-                <time datetime={isoDate(next.data.start)}>{formatRange(next.data.start, next.data.end)}</time> ·{" "}
-                {next.data.city}
-              </span>
-            </a>
-          )
-        }
+        <div class="hero-visual">
+          <div class="hero-frame">
+            <Photo
+              photo={photos["monument-sembene"]}
+              class="hero-photo"
+              sizes="(min-width: 900px) 1340px, 100vw"
+              widths={[640, 960, 1280, 1600, 1920]}
+              loading="eager"
+            />
+          </div>
+          {
+            next && (
+              <a href="/agenda" class="ticket">
+                <span class="ticket-label">
+                  <CalendarDays aria-hidden="true" /> Prochain rendez-vous
+                </span>
+                <span class="ticket-title">{next.data.title}</span>
+                <span class="ticket-meta">
+                  <time datetime={isoDate(next.data.start)}>{formatRange(next.data.start, next.data.end)}</time> ·{" "}
+                  {next.data.city}
+                </span>
+              </a>
+            )
+          }
+        </div>
       </div>
+    </div>
+    <div class="container">
       <ul role="list" class="stats">
         {
           stats.map((s) => (
@@ -377,7 +383,6 @@ const secteur = [
           </div>
         ))
       }
-      <p class="posters-credit">Affiches : Pathé Dakar et distributeurs des films.</p>
     </Fragment>
   </Chapter>
 
@@ -911,11 +916,6 @@ const secteur = [
   .rail > li {
     scroll-snap-align: start;
   }
-  .posters-credit {
-    margin-top: var(--space-l);
-    font-size: 0.75rem;
-    color: var(--text-subtle);
-  }
 
   /* ---------- Festivals et marchés ---------- */
   .events {
@@ -1119,49 +1119,35 @@ const secteur = [
   }
 
 
-  /* ---------- Héros : la scène ---------- */
+  /* ---------- Héros ---------- */
   .hero {
-    padding-block: var(--space-l) var(--space-xl);
+    --inset: clamp(0.5rem, 1.2vw, 1rem);
+    --overhang: clamp(3rem, 2rem + 5vw, 7.5rem);
+    --ticket-hang: 4.5rem;
+    padding-top: var(--inset);
   }
-  .stage {
+  .hero-band {
     --text: #f3f2f0;
     --text-muted: #b9b5af;
-    position: relative;
-    display: grid;
-    background: #0b0b0d;
+    margin-inline: var(--inset);
+    padding-top: var(--space-2xl);
+    background: light-dark(#0b0b0d, #1b1b20);
     color: var(--text);
-    overflow: hidden;
-    isolation: isolate;
+    border-bottom: 3px solid var(--red);
   }
-  :global(:root[data-theme="dark"]) .stage {
-    outline: 1px solid #2c2c33;
+  .hero-grid {
+    display: grid;
+    gap: var(--space-xl);
   }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme="light"])) .stage {
-      outline: 1px solid #2c2c33;
-    }
-  }
-  .stage :global(.stage-photo) {
-    aspect-ratio: 4 / 3;
-  }
-  .stage :global(.stage-photo img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 47% 30%;
-  }
-  .stage-text {
-    position: relative;
-    z-index: 2;
+  .hero-text {
     display: grid;
     justify-items: start;
     gap: var(--space-m);
-    padding: var(--space-xl) var(--space-l) var(--space-2xl);
   }
-  .stage .eyebrow {
+  .hero .eyebrow {
     color: var(--text);
   }
-  .stage h1 {
+  .hero h1 {
     font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.7rem);
     font-weight: 700;
     line-height: 1.04;
@@ -1169,7 +1155,7 @@ const secteur = [
     max-width: 17ch;
     text-wrap: balance;
   }
-  .stage-lead {
+  .hero-lead {
     max-width: 44ch;
     color: var(--text-muted);
     font-size: var(--step-1);
@@ -1181,8 +1167,33 @@ const secteur = [
     gap: var(--space-s);
     margin-top: var(--space-s);
   }
-  .stage :global(:focus-visible) {
+  .hero-band :global(:focus-visible) {
     outline-color: #8ab4ff;
+  }
+  /* La photo, posée sur le bandeau, descend sous son bord inférieur. */
+  .hero-visual {
+    position: relative;
+    justify-self: end;
+    width: min(100%, 36rem);
+    margin-bottom: calc(-1 * var(--overhang));
+  }
+  .hero-frame {
+    position: relative;
+  }
+  .hero-frame::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-s)) calc(-1 * var(--space-s)) var(--space-s) var(--space-s);
+    border: 2px solid var(--red);
+    pointer-events: none;
+  }
+  .hero-frame :global(.hero-photo) {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.55);
+  }
+  .hero-frame :global(.hero-photo img) {
+    object-position: 47% 30%;
   }
   .ticket {
     position: relative;
@@ -1190,12 +1201,16 @@ const secteur = [
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    margin: 0 var(--space-l) var(--space-l);
+    position: absolute;
+    left: var(--space-m);
+    right: var(--space-m);
+    bottom: calc(-1 * var(--ticket-hang));
     padding: var(--space-m) var(--space-l);
     background: #fff;
     color: #111;
     text-decoration: none;
     border-left: 6px solid var(--red);
+    box-shadow: 0 14px 36px -14px rgb(0 0 0 / 0.45);
     transition: transform 0.25s var(--ease);
   }
   .ticket:hover {
@@ -1227,7 +1242,7 @@ const secteur = [
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--space-m);
-    margin-top: var(--space-l);
+    margin-top: calc(var(--overhang) + var(--ticket-hang) + var(--space-xl));
   }
   .stats a {
     display: flex;
@@ -1474,39 +1489,34 @@ const secteur = [
   }
 
   @media (min-width: 900px) {
-    .stage {
-      grid-template-columns: 1fr 1fr;
-      min-height: clamp(520px, 64vh, 640px);
+    .hero-band {
+      padding-top: var(--space-3xl);
     }
-    .stage :global(.stage-photo) {
-      position: absolute;
-      inset: 0 0 0 34%;
-      aspect-ratio: auto;
+    .hero-grid {
+      grid-template-columns: 1.15fr minmax(0, 480px);
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-2xl);
     }
-    .stage::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      background: linear-gradient(90deg, #0b0b0d 34%, rgb(11 11 13 / 0.75) 46%, rgb(11 11 13 / 0) 70%);
-      pointer-events: none;
-    }
-    .stage {
-      grid-template-columns: 1.15fr 1fr;
-    }
-    .stage-text {
+    .hero-text {
       align-self: center;
-      padding: var(--space-3xl) var(--space-2xl);
+      padding-bottom: calc(var(--space-2xl) + var(--overhang) * 0.25);
+    }
+    .hero-visual {
+      width: 100%;
+    }
+    .hero-frame :global(.hero-photo) {
+      aspect-ratio: 4 / 5;
     }
     .ticket {
-      position: absolute;
-      right: var(--space-xl);
+      left: calc(-1 * var(--space-2xl));
+      right: auto;
       bottom: var(--space-xl);
-      max-width: 340px;
-      margin: 0;
+      max-width: 320px;
     }
     .stats {
-      max-width: 50%;
+      max-width: 48%;
+      margin-top: var(--space-xl);
     }
     .une {
       grid-template-columns: 1.5fr 1fr;
