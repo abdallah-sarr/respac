@@ -1,0 +1,76 @@
+---
+import { Briefcase, GraduationCap, Megaphone, Network } from "@lucide/astro";
+import { piliers } from "../data/reseau";
+
+interface Props {
+  headingLevel?: "h2" | "h3";
+}
+const { headingLevel: H = "h3" } = Astro.props;
+const icons = { graduation: GraduationCap, network: Network, briefcase: Briefcase, megaphone: Megaphone };
+---
+
+<ul role="list" class="piliers">
+  {
+    piliers.map((p) => {
+      const Icon = icons[p.icon];
+      return (
+        <li>
+          <span class="icon" aria-hidden="true">
+            <Icon />
+          </span>
+          <H>{p.title}</H>
+          <p>{p.text}</p>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .piliers {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-l);
+    border-radius: var(--radius-l);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    transition:
+      transform 0.25s var(--ease),
+      box-shadow 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+  li:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-m);
+    border-color: color-mix(in srgb, var(--red) 40%, var(--border));
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: var(--space-xs);
+    border-radius: var(--radius-m);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .icon :global(svg) {
+    width: 24px;
+    height: 24px;
+  }
+  h2,
+  h3 {
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  p {
+    color: var(--text-muted);
+  }
+</style>

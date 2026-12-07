@@ -6,7 +6,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import NewsCard from "../components/NewsCard.astro";
 import FilmPoster from "../components/FilmPoster.astro";
 import Photo from "../components/Photo.astro";
+import Piliers from "../components/Piliers.astro";
 import { site } from "../data/site";
+import { adhesionIntro, espace } from "../data/reseau";
 import { getPhoto, photos } from "../data/photos";
 import { partenaires } from "../data/partenaires";
 import { displayTitle, getActualites, getAgenda, getMembres, getTextes, hasProfile, patheFilmUrl, posterFor } from "../lib/content";
@@ -73,7 +75,7 @@ const priorites = [
         </p>
         <div class="cta">
           <a href="/membres" class="btn btn-primary">Découvrir les membres <ArrowRight aria-hidden="true" /></a>
-          <a href="/le-respac" class="btn">Le réseau</a>
+          <a href="/adherer" class="btn">Adhérer au réseau</a>
         </div>
         <ul role="list" class="stats">
           {
@@ -123,8 +125,60 @@ const priorites = [
     </div>
   </section>
 
+  <!-- Mission -->
+  <section class="section section-alt" aria-labelledby="mission-titre">
+    <div class="container mission">
+      <div class="mission-intro">
+        <p class="eyebrow">Le réseau</p>
+        <h2 id="mission-titre" class="section-title">{espace.title}</h2>
+        <p class="lead">{espace.text}</p>
+        <p class="mt-m muted">
+          Présidé par {site.president}, le {site.name} plaide pour une industrie du cinéma et de l’audiovisuel
+          organisée, financée et tournée vers ses publics. Ses priorités :
+        </p>
+        <p class="mt-l">
+          <a
+            class="source-link"
+            href="https://aps.sn/le-rescap-souligne-lurgence-de-la-structuration-du-cinema-senegalais/"
+            rel="noopener"
+            target="_blank">Source : APS, 19 septembre 2023</a
+          >
+        </p>
+        <a href="/le-respac" class="btn mt-l">En savoir plus sur le réseau</a>
+      </div>
+      <ol role="list" class="priorities">
+        {
+          priorites.map((p, i) => (
+            <li>
+              <span class="num">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Actualités -->
+  <section class="section" aria-labelledby="actu-titre">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Actualités</p>
+          <h2 id="actu-titre" class="section-title">Le secteur en bref</h2>
+          <p>L’essentiel de l’actualité du cinéma sénégalais et africain, avec un lien vers chaque article d’origine.</p>
+        </div>
+        <a href="/actualites" class="link-arrow">Toutes les actualités <ArrowRight aria-hidden="true" /></a>
+      </div>
+      <div class="grid news-grid">
+        {actualites.map((a) => <NewsCard item={a} visual />)}
+      </div>
+    </div>
+  </section>
+
   <!-- Membres -->
-  <section class="section" aria-labelledby="membres-titre">
+  <section class="section section-alt" aria-labelledby="membres-titre">
     <div class="container">
       <div class="section-head">
         <div>
@@ -268,54 +322,48 @@ const priorites = [
     </div>
   </section>
 
-  <!-- Mission -->
-  <section class="section section-alt" aria-labelledby="mission-titre">
-    <div class="container mission">
-      <div class="mission-intro">
-        <p class="eyebrow">Notre combat</p>
-        <h2 id="mission-titre" class="section-title">Structurer le secteur, c’est urgent.</h2>
-        <p class="lead">
-          Présidé par {site.president}, le {site.name} plaide pour une industrie du cinéma et de l’audiovisuel
-          organisée, financée et tournée vers ses publics.
-        </p>
-        <p class="mt-l">
-          <a
-            class="source-link"
-            href="https://aps.sn/le-rescap-souligne-lurgence-de-la-structuration-du-cinema-senegalais/"
-            rel="noopener"
-            target="_blank">Source : APS, 19 septembre 2023</a
-          >
-        </p>
-        <a href="/le-respac" class="btn mt-l">En savoir plus sur le réseau</a>
+  <!-- Adhésion -->
+  <section class="section section-alt" aria-labelledby="adhesion-titre">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Adhésion</p>
+          <h2 id="adhesion-titre" class="section-title">Pourquoi devenir membre ?</h2>
+          <p>{adhesionIntro}</p>
+        </div>
+        <a href="/adherer" class="btn btn-primary">Je deviens membre <ArrowRight aria-hidden="true" /></a>
       </div>
-      <ol role="list" class="priorities">
+      <Piliers />
+    </div>
+  </section>
+
+  <!-- Textes juridiques -->
+  <section class="section" aria-labelledby="textes-titre">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Cadre légal</p>
+          <h2 id="textes-titre" class="section-title">Les textes qui régissent le cinéma</h2>
+          <p>La loi de 2002 et ses cinq décrets d’application, en texte intégral et consultables article par article.</p>
+        </div>
+        <a href="/textes-juridiques" class="link-arrow">Tous les textes <ArrowRight aria-hidden="true" /></a>
+      </div>
+      <ol role="list" class="laws">
         {
-          priorites.map((p, i) => (
-            <li>
-              <span class="num">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
+          textes.map((t) => (
+            <li class="card card-link">
+              <span class="law-kind">
+                <Scale aria-hidden="true" /> {t.data.number}
+              </span>
+              <h3>
+                <a href={`/textes-juridiques/${t.id}`} class="stretched">
+                  {t.data.shortTitle}
+                </a>
+              </h3>
             </li>
           ))
         }
       </ol>
-    </div>
-  </section>
-
-  <!-- Actualités -->
-  <section class="section" aria-labelledby="actu-titre">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Actualités</p>
-          <h2 id="actu-titre" class="section-title">Le secteur en bref</h2>
-          <p>L’essentiel de l’actualité du cinéma sénégalais et africain, avec un lien vers chaque article d’origine.</p>
-        </div>
-        <a href="/actualites" class="link-arrow">Toutes les actualités <ArrowRight aria-hidden="true" /></a>
-      </div>
-      <div class="grid news-grid">
-        {actualites.map((a) => <NewsCard item={a} visual />)}
-      </div>
     </div>
   </section>
 
@@ -370,36 +418,6 @@ const priorites = [
           ))
         }
       </ul>
-    </div>
-  </section>
-
-  <!-- Textes juridiques -->
-  <section class="section" aria-labelledby="textes-titre">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Cadre légal</p>
-          <h2 id="textes-titre" class="section-title">Les textes qui régissent le cinéma</h2>
-          <p>La loi de 2002 et ses cinq décrets d’application, en texte intégral et consultables article par article.</p>
-        </div>
-        <a href="/textes-juridiques" class="link-arrow">Tous les textes <ArrowRight aria-hidden="true" /></a>
-      </div>
-      <ol role="list" class="laws">
-        {
-          textes.map((t) => (
-            <li class="card card-link">
-              <span class="law-kind">
-                <Scale aria-hidden="true" /> {t.data.number}
-              </span>
-              <h3>
-                <a href={`/textes-juridiques/${t.id}`} class="stretched">
-                  {t.data.shortTitle}
-                </a>
-              </h3>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
 
@@ -906,6 +924,9 @@ const priorites = [
   .mission {
     display: grid;
     gap: var(--space-2xl);
+  }
+  .mission-intro .lead {
+    margin-top: var(--space-m);
   }
   .priorities {
     display: grid;

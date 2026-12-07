@@ -7,7 +7,10 @@ import { site } from "../../data/site";
 import { getMembres } from "../../lib/content";
 
 const membres = await getMembres();
-const activites = [...new Set(membres.flatMap((m) => m.data.activities))].sort((a, b) => a.localeCompare(b, "fr"));
+// Activités et nombre de membres pour chacune, comme l'annuaire du SPI
+const activites = [...new Set(membres.flatMap((m) => m.data.activities))]
+  .sort((a, b) => a.localeCompare(b, "fr"))
+  .map((a) => ({ name: a, count: membres.filter((m) => m.data.activities.includes(a)).length }));
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -42,11 +45,13 @@ const jsonLd = {
           <input type="search" id="q" placeholder="Rechercher une société, un nom, une activité…" autocomplete="off" />
         </label>
         <div class="filters" aria-label="Filtrer par activité">
-          <button type="button" class="filter" aria-pressed="true" data-filter="">Toutes</button>
+          <button type="button" class="filter" aria-pressed="true" data-filter="">
+            Toutes <span class="n">{membres.length}</span>
+          </button>
           {
             activites.map((a) => (
-              <button type="button" class="filter" aria-pressed="false" data-filter={a.toLocaleLowerCase("fr")}>
-                {a}
+              <button type="button" class="filter" aria-pressed="false" data-filter={a.name.toLocaleLowerCase("fr")}>
+                {a.name} <span class="n">{a.count}</span>
               </button>
             ))
           }
@@ -166,6 +171,11 @@ const jsonLd = {
   }
   .filter:hover {
     background: var(--surface-2);
+  }
+  .n {
+    margin-left: 0.3rem;
+    font-weight: 500;
+    opacity: 0.65;
   }
   .filter[aria-pressed="true"] {
     background: var(--text);

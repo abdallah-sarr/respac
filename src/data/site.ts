@@ -22,11 +22,12 @@ export const mainNav: NavItem[] = [
   { href: "/agenda", label: "Agenda" },
   { href: "/cinema", label: "Au cinéma" },
   { href: "/textes-juridiques", label: "Textes juridiques" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export const secondaryNav: NavItem[] = [
+  { href: "/adherer", label: "Adhérer au RESPAC" },
   { href: "/tourner-au-senegal", label: "Tourner au Sénégal" },
-  { href: "/contact", label: "Contact" },
   { href: "/mentions-legales", label: "Mentions légales" },
 ];
 

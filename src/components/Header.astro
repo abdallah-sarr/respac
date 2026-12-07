@@ -33,7 +33,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
         <Moon class="icon-moon" aria-hidden="true" />
         <Sun class="icon-sun" aria-hidden="true" />
       </button>
-      <a href="/contact" class="btn btn-primary btn-small contact-btn">Contact</a>
+      <a href="/adherer" class="btn btn-primary btn-small contact-btn" aria-current={isActive("/adherer") ? "page" : undefined}>Adhérer</a>
       <button type="button" class="icon-btn menu-btn" popovertarget="menu-mobile" aria-label="Ouvrir le menu">
         <Menu aria-hidden="true" />
       </button>
