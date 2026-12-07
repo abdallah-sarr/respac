@@ -1,6 +1,7 @@
 import type { ImageMetadata } from "astro";
 import atacs from "../assets/partners/atacs.jpg";
 import fepaci from "../assets/partners/fepaci.jpg";
+import ministereCulture from "../assets/partners/ministere-culture.jpg";
 
 /**
  * Partenaires du RESPAC, repris de l'ancien site (section « Partenaires »).
@@ -19,9 +20,12 @@ export interface Partenaire {
 
 export const partenaires: Partenaire[] = [
   {
-    name: "Ministère de la Culture",
+    name: "Ministère de la Culture, de l’Artisanat et du Tourisme",
     short: "Culture",
     senegal: true,
+    // Logo repris de l'en-tête du site du ministère (mcat.gouv.sn)
+    logo: ministereCulture,
+    website: "https://mcat.gouv.sn/",
     role: "Tutelle du cinéma : délivre les autorisations de tournage et préside le comité de gestion du Fonds de promotion.",
     ref: { label: "Décret n° 2004-735, art. 3", href: "/textes-juridiques/decret-2004-735-autorisations-de-tournage#article-3" },
   },
