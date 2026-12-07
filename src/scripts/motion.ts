@@ -30,7 +30,7 @@ if (root.classList.contains("motion")) {
     gsap.from(el, {
       opacity: 0,
       ...shift(el.dataset.reveal),
-      duration: 1,
+      duration: 0.6,
       clearProps: settle,
       scrollTrigger: when(el),
     });
@@ -43,8 +43,8 @@ if (root.classList.contains("motion")) {
     gsap.from(items, {
       opacity: 0,
       ...shift(list.dataset.stagger),
-      duration: 0.9,
-      stagger: (i: number) => Math.min(i, 8) * 0.08,
+      duration: 0.55,
+      stagger: (i: number) => Math.min(i, 8) * 0.05,
       clearProps: settle,
       scrollTrigger: when(list),
     });
@@ -65,13 +65,13 @@ if (root.classList.contains("motion")) {
     gsap.set(lines, { drawSVG: "0%" });
     gsap
       .timeline({ scrollTrigger: when(svg, "top 82%") })
-      .to(fills, { opacity: 1, duration: 0.7, stagger: 0.04, ease: "power1.out" }, 0)
+      .to(fills, { opacity: 1, duration: 0.4, stagger: 0.02, ease: "power1.out" }, 0)
       .to(
         lines,
         {
           drawSVG: "100%",
-          duration: 1.1,
-          stagger: 0.05,
+          duration: 0.75,
+          stagger: 0.03,
           ease: "power2.inOut",
           // Tracé terminé : on rend le trait à la feuille de style (DrawSVG laisse son motif inline)
           onComplete: () =>
@@ -82,7 +82,7 @@ if (root.classList.contains("motion")) {
         },
         0.05,
       )
-      .to(fades, { opacity: 1, duration: 0.6, ease: "power1.out" }, 0.5);
+      .to(fades, { opacity: 1, duration: 0.3, ease: "power1.out" }, 0.35);
   });
 
   // Fils pointillés : sur ordinateur, le trait se trace à travers le masque ; sur mobile, la ligne descend
@@ -92,12 +92,12 @@ if (root.classList.contains("motion")) {
     const line = thread.querySelector(".line");
     const [start, end] = Array.from(thread.querySelectorAll(".dot"));
     const tl = gsap.timeline({ scrollTrigger: when(thread) });
-    if (desktop && mask) tl.from(mask, { drawSVG: "0%", duration: 1.8, ease: "power1.inOut" }, 0);
+    if (desktop && mask) tl.from(mask, { drawSVG: "0%", duration: 0.8, ease: "power2.inOut" }, 0);
     if (!desktop && line) {
-      tl.fromTo(line, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1.8, ease: "power1.inOut" }, 0);
+      tl.fromTo(line, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.8, ease: "power2.inOut" }, 0);
     }
-    if (desktop && start) tl.from(start, { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(2)" }, 0.1);
-    if (desktop && end) tl.from(end, { scale: 0, opacity: 0, duration: 0.5, ease: "back.out(2)" }, 1.5);
+    if (desktop && start) tl.from(start, { scale: 0, opacity: 0, duration: 0.3, ease: "back.out(2)" }, 0.05);
+    if (desktop && end) tl.from(end, { scale: 0, opacity: 0, duration: 0.3, ease: "back.out(2)" }, 0.7);
   });
 
   // Chiffres clés : ils comptent jusqu'à leur valeur (les petits nombres restent tels quels)
@@ -109,7 +109,7 @@ if (root.classList.contains("motion")) {
     el.textContent = nf.format(0);
     gsap.to(counter, {
       value: target,
-      duration: 1.4,
+      duration: 1,
       ease: "power3.out",
       onUpdate: () => {
         el.textContent = nf.format(Math.round(counter.value));
