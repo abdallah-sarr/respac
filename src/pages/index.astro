@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ExternalLink, MapPin, Scale, Tag } from "@lucide/astro";
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, MapPin, Scale, Tag } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FilmPoster from "../components/FilmPoster.astro";
 import Photo from "../components/Photo.astro";
@@ -16,7 +16,7 @@ import { accroche, adhesionIntro, espace, presentation } from "../data/reseau";
 import { getPhoto, photos } from "../data/photos";
 import { partenaires } from "../data/partenaires";
 import armoiries from "../assets/partners/armoiries-senegal.png";
-import { displayTitle, getActualites, getAgenda, getMembres, getTextes, hasProfile, patheFilmUrl, posterFor } from "../lib/content";
+import { getActualites, getAgenda, getMembres, getTextes, hasProfile, posterFor } from "../lib/content";
 import { contentUpdatedAt, formatDate, formatRange, isoDate } from "../lib/format";
 
 /*
@@ -44,12 +44,12 @@ const seances = await getCollection("seances");
 const sorties = seances
   .filter((s) => s.data.status === "prochainement" && s.data.date)
   .sort((a, b) => a.data.date!.getTime() - b.data.date!.getTime());
-const enVedette = sorties.find((s) => s.data.note);
-const vedettePoster = posterFor(enVedette?.data.slug);
+// Films retirés de l'accueil (ils restent sur la page Au cinéma) : Dao, d'Alain Gomis
+const horsAccueil = new Set(["dao-56922"]);
 // Affiches d'abord : les films sans affiche passent en fin de liste
 const withPosterFirst = <T extends { data: { slug: string } }>(list: T[]) =>
   [...list].sort((a, b) => Number(!posterFor(a.data.slug)) - Number(!posterFor(b.data.slug)));
-const prochaines = withPosterFirst(sorties.filter((s) => s !== enVedette).slice(0, 14));
+const prochaines = withPosterFirst(sorties.filter((s) => !horsAccueil.has(s.data.slug)).slice(0, 14));
 const aLAffiche = withPosterFirst(seances.filter((s) => s.data.status === "a-l-affiche"));
 
 const stats = [
@@ -317,30 +317,6 @@ const secteur = [
       <a href="/cinema" class="btn btn-light btn-small">Programme et salles</a>
     </div>
     <Fragment slot="wide">
-      {
-        enVedette && vedettePoster && (
-          <article class="spotlight">
-            <a href={patheFilmUrl(enVedette.data.slug)} rel="noopener" target="_blank" class="spotlight-poster">
-              <Image src={vedettePoster} alt={`Affiche de ${displayTitle(enVedette.data.title)}`} widths={[360]} sizes="240px" />
-            </a>
-            <div class="spotlight-text">
-              <p class="tag tag-red">Film d’un membre du réseau</p>
-              <h3>{displayTitle(enVedette.data.title)}</h3>
-              <p class="spotlight-date">
-                Sortie au Pathé Dakar le <time datetime={isoDate(enVedette.data.date!)}>{formatDate(enVedette.data.date!)}</time>
-              </p>
-              <p class="spotlight-note">{enVedette.data.note}.</p>
-              <div class="spotlight-actions">
-                <a href={patheFilmUrl(enVedette.data.slug)} class="btn btn-light btn-small" rel="noopener" target="_blank">
-                  Fiche du film <ExternalLink aria-hidden="true" />
-                </a>
-                <a href="/membres/nafi-films" class="btn btn-ghost-light btn-small">Nafi Films</a>
-              </div>
-            </div>
-          </article>
-        )
-      }
-
       {
         [
           { id: "prochainement", title: "Prochainement", films: prochaines, showDate: true },
@@ -757,43 +733,6 @@ const secteur = [
   /* ---------- Sorties de films (salle obscure) ---------- */
   :global(.chapter.cinema :focus-visible) {
     outline-color: #8ab4ff;
-  }
-  .spotlight {
-    display: grid;
-    grid-template-columns: minmax(120px, 200px) 1fr;
-    gap: var(--space-xl);
-    align-items: center;
-    margin-bottom: var(--space-2xl);
-    padding: var(--space-l);
-    border: 1px solid var(--border-strong);
-    border-left: 6px solid var(--red);
-  }
-  .spotlight-poster :global(img) {
-    width: 100%;
-    box-shadow: var(--shadow-l);
-  }
-  .spotlight-text {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-xs);
-  }
-  .spotlight h3 {
-    font-size: var(--step-4);
-    font-weight: 700;
-    line-height: 1;
-  }
-  .spotlight-date {
-    font-weight: 600;
-  }
-  .spotlight-note {
-    color: var(--text-muted);
-    max-width: 50ch;
-  }
-  .spotlight-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    margin-top: var(--space-s);
   }
   .rail-block + .rail-block {
     margin-top: var(--space-2xl);
@@ -1357,14 +1296,6 @@ const secteur = [
     }
   }
   @media (max-width: 600px) {
-    .spotlight {
-      grid-template-columns: 110px 1fr;
-      gap: var(--space-m);
-      padding: var(--space-m);
-    }
-    .spotlight h3 {
-      font-size: var(--step-3);
-    }
     .stats strong {
       font-size: var(--step-3);
     }
