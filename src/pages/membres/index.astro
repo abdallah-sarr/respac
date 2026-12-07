@@ -2,6 +2,7 @@
 import { Search } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import CtaBand from "../../components/CtaBand.astro";
 import MemberCard from "../../components/MemberCard.astro";
 import { site } from "../../data/site";
 import { getMembres } from "../../lib/content";
@@ -34,6 +35,7 @@ const jsonLd = {
     eyebrow="Annuaire"
     title="Les membres"
     lead={`${membres.length} entreprises sénégalaises de production audiovisuelle et cinématographique.`}
+    illustration="camera"
   />
 
   <section class="section-tight">
@@ -45,12 +47,12 @@ const jsonLd = {
           <input type="search" id="q" placeholder="Rechercher une société, un nom, une activité…" autocomplete="off" />
         </label>
         <div class="filters" aria-label="Filtrer par activité">
-          <button type="button" class="filter" aria-pressed="true" data-filter="">
+          <button type="button" class="filter-chip" aria-pressed="true" data-filter="">
             Toutes <span class="n">{membres.length}</span>
           </button>
           {
             activites.map((a) => (
-              <button type="button" class="filter" aria-pressed="false" data-filter={a.name.toLocaleLowerCase("fr")}>
+              <button type="button" class="filter-chip" aria-pressed="false" data-filter={a.name.toLocaleLowerCase("fr")}>
                 {a.name} <span class="n">{a.count}</span>
               </button>
             ))
@@ -58,9 +60,9 @@ const jsonLd = {
         </div>
       </div>
 
-      <p class="count" aria-live="polite"><span id="count">{membres.length}</span> membres</p>
+      <p class="count" aria-live="polite" id="count">{membres.length} membres</p>
 
-      <ul role="list" class="grid members" id="members">
+      <ul role="list" class="grid members" id="members" data-stagger>
         {
           membres.map((m) => (
             <li>
@@ -69,23 +71,28 @@ const jsonLd = {
           ))
         }
       </ul>
-      <p class="empty" id="empty" hidden>Aucun membre ne correspond à cette recherche.</p>
+      <div class="empty" id="empty" hidden>
+        <p>Aucun membre ne correspond à cette recherche.</p>
+        <button type="button" class="filter-chip" id="clear">Effacer la recherche</button>
+      </div>
 
-      <aside class="note card">
-        <h2>Vous êtes membre ?</h2>
-        <p class="muted">
-          Pour compléter ou corriger la fiche de votre société (logo, présentation, filmographie, contacts), écrivez au
-          secrétariat du {site.name}.
-        </p>
-        <a href="/contact?objet=membre" class="btn btn-primary">Mettre à jour ma fiche</a>
-      </aside>
     </div>
   </section>
+
+  <CtaBand
+    id="fiche-titre"
+    title="Vous êtes membre ?"
+    text={`Pour compléter ou corriger la fiche de votre société (logo, présentation, filmographie, contacts), écrivez au secrétariat du ${site.name}.`}
+    actions={[
+      { href: "/contact?objet=membre", label: "Mettre à jour ma fiche", primary: true },
+      { href: "/adherer", label: "Adhérer au RESPAC" },
+    ]}
+  />
 </BaseLayout>
 
 <script>
   const input = document.querySelector<HTMLInputElement>("#q")!;
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".filter")];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".filter-chip")];
   const items = [...document.querySelectorAll<HTMLLIElement>("#members > li")];
   const count = document.querySelector("#count")!;
   const empty = document.querySelector<HTMLElement>("#empty")!;
@@ -103,7 +110,7 @@ const jsonLd = {
       li.hidden = !ok;
       if (ok) shown++;
     }
-    count.textContent = String(shown);
+    count.textContent = `${shown} membre${shown > 1 ? "s" : ""}`;
     empty.hidden = shown > 0;
   }
 
@@ -117,6 +124,13 @@ const jsonLd = {
   }
 
   input.addEventListener("input", apply);
+  document.querySelector("#clear")!.addEventListener("click", () => {
+    input.value = "";
+    activity = "";
+    for (const o of buttons) o.setAttribute("aria-pressed", String(o.dataset.filter === ""));
+    apply();
+    input.focus();
+  });
   for (const b of buttons) {
     b.addEventListener("click", () => {
       activity = b.dataset.filter ?? "";
@@ -161,36 +175,6 @@ const jsonLd = {
     outline: none;
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 18%, transparent);
   }
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
-  }
-  .filter {
-    min-height: 38px;
-    padding: 0.35rem 0.95rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-pill);
-    background: transparent;
-    font-size: var(--step--1);
-    font-weight: 600;
-    transition:
-      background-color 0.2s var(--ease),
-      color 0.2s var(--ease);
-  }
-  .filter:hover {
-    background: var(--surface-2);
-  }
-  .n {
-    margin-left: 0.3rem;
-    font-weight: 500;
-    opacity: 0.65;
-  }
-  .filter[aria-pressed="true"] {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--bg);
-  }
   .count {
     margin-bottom: var(--space-m);
     font-size: var(--step--1);
@@ -204,17 +188,11 @@ const jsonLd = {
     display: grid;
   }
   .empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
     padding: var(--space-2xl);
     text-align: center;
     color: var(--text-muted);
-  }
-  .note {
-    margin-top: var(--space-2xl);
-    align-items: flex-start;
-    padding: var(--space-xl);
-    background: var(--surface);
-  }
-  .note h2 {
-    font-size: var(--step-2);
   }
 </style>

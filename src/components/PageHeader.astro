@@ -1,4 +1,17 @@
 ---
+/**
+ * En-tête des pages intérieures, sur le modèle du héros de l'accueil : un bandeau sombre en léger retrait
+ * des bords de la fenêtre, filet rouge en bas. Le visuel de la page (illustration au trait, logo, photo
+ * ou affiche) est posé sur le bandeau, dans un cadre décalé, et déborde sous son bord inférieur.
+ * Sans visuel (textes longs), le bandeau ne porte que le texte.
+ */
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import Illustration from "./Illustration.astro";
+import Photo from "./Photo.astro";
+import type { IllustrationName } from "../data/illustrations";
+import type { Photo as PhotoData } from "../data/photos";
+
 interface Props {
   eyebrow?: string;
   title: string;
@@ -7,59 +20,147 @@ interface Props {
   crumbs?: { href: string; label: string }[];
   /** Titre plus petit pour les intitulés longs (articles, textes de loi). */
   long?: boolean;
+  /** Visuel : une illustration au trait… */
+  illustration?: IllustrationName;
+  /** … le logo d'un membre… */
+  logo?: ImageMetadata;
+  logoAlt?: string;
+  /** … une photo… */
+  photo?: PhotoData;
+  /** … ou une affiche de film. */
+  poster?: ImageMetadata;
+  posterAlt?: string;
 }
-const { eyebrow, title, lead, crumbs, long = false } = Astro.props;
+const {
+  eyebrow,
+  title,
+  lead,
+  crumbs,
+  long = false,
+  illustration,
+  logo,
+  logoAlt = "",
+  photo,
+  poster,
+  posterAlt = "",
+} = Astro.props;
+const visual = photo ? "photo" : poster ? "poster" : logo ? "logo" : illustration ? "illustration" : undefined;
+// Les mots composés (« rendez-vous ») ne se coupent pas à leur trait d'union
+const titleParts = title.split(/(\S*\p{L}-\p{L}\S*)/u);
 ---
 
-<header class="page-header">
-  <div class="container">
-    {
-      crumbs && crumbs.length > 0 && (
-        <nav aria-label="Fil d’Ariane" class="crumbs">
-          <ol role="list">
-            <li>
-              <a href="/">Accueil</a>
-            </li>
-            {crumbs.map((c) => (
-              <li>
-                <a href={c.href}>{c.label}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )
-    }
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1 class:list={{ long }}>{title}</h1>
-    {lead && <p class="lead">{lead}</p>}
-    <slot />
+<header class:list={["page-header", { "has-visual": visual }]} data-visual={visual}>
+  <div class="band ph-band">
+    <div class="container ph-grid">
+      <div class="ph-text on-dark">
+        {
+          crumbs && crumbs.length > 0 && (
+            <nav aria-label="Fil d’Ariane" class="crumbs">
+              <ol role="list">
+                <li>
+                  <a href="/">Accueil</a>
+                </li>
+                {crumbs.map((c) => (
+                  <li>
+                    <a href={c.href}>{c.label}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1 class:list={{ long }}>{titleParts.map((part, i) => (i % 2 ? <span class="nobr">{part}</span> : part))}</h1>
+        {lead && <p class="ph-lead">{lead}</p>}
+        <slot />
+      </div>
+      {
+        visual && (
+          <div class="ph-visual" data-reveal="right">
+            <div class="ph-frame">
+              {visual === "photo" && (
+                <Photo
+                  photo={photo!}
+                  class="ph-tile ph-photo"
+                  sizes="(min-width: 900px) 460px, 100vw"
+                  widths={[480, 800, 1200]}
+                  loading="eager"
+                />
+              )}
+              {visual === "poster" && (
+                <div class="ph-tile ph-poster">
+                  <Image src={poster!} alt={posterAlt} widths={[240, 480]} sizes="240px" loading="eager" />
+                </div>
+              )}
+              {visual === "logo" && (
+                <div class="ph-tile ph-logo">
+                  <Image src={logo!} alt={logoAlt} width={320} height={200} fit="contain" densities={[1, 2]} loading="eager" />
+                </div>
+              )}
+              {visual === "illustration" && (
+                <div class="ph-tile ph-illu">
+                  <Illustration name={illustration!} />
+                </div>
+              )}
+            </div>
+          </div>
+        )
+      }
+    </div>
   </div>
 </header>
 
 <style>
   .page-header {
-    position: relative;
-    overflow: hidden;
-    padding-block: var(--space-2xl) var(--space-2xl);
-    background: var(--surface);
-    border-bottom: var(--rule);
+    --pad-b: var(--space-2xl);
+    --overhang: 0px;
+    --tile-w: 11rem;
+    padding-top: var(--inset);
+  }
+  .page-header.has-visual {
+    --overhang: clamp(2.25rem, 1.5rem + 2.5vw, 4.5rem);
+    margin-bottom: var(--overhang);
+  }
+  .ph-band {
+    padding-block: var(--space-xl) var(--pad-b);
+    border-bottom: 3px solid var(--red);
+  }
+  .ph-grid {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .ph-text {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: var(--space-m);
+    min-width: 0;
+  }
+  .ph-text .eyebrow {
+    margin: 0;
   }
   h1 {
-    max-width: 20ch;
-    font-size: var(--step-5);
+    max-width: 18ch;
+    font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.7rem);
     font-weight: 700;
+    line-height: 1.04;
     letter-spacing: -0.03em;
   }
   h1.long {
-    max-width: 38ch;
+    max-width: 34ch;
     font-size: var(--step-3);
+    line-height: 1.12;
   }
-  .lead {
-    max-width: 60ch;
-    margin-top: var(--space-m);
+  .nobr {
+    white-space: nowrap;
+  }
+  .ph-lead {
+    max-width: 58ch;
+    color: var(--text-muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
   }
   .crumbs {
-    margin-bottom: var(--space-l);
     font-size: var(--step--1);
   }
   .crumbs ol {
@@ -78,6 +179,101 @@ const { eyebrow, title, lead, crumbs, long = false } = Astro.props;
     text-decoration: none;
   }
   .crumbs a:hover {
-    color: var(--accent);
+    color: var(--text);
+  }
+
+  /* Le visuel, posé sur le bandeau, descend sous son bord inférieur */
+  .ph-visual {
+    justify-self: end;
+    width: var(--tile-w);
+    margin-bottom: calc(-1 * (var(--pad-b) + var(--overhang)));
+  }
+  [data-visual="photo"] {
+    --tile-w: 100%;
+  }
+  [data-visual="poster"] {
+    --tile-w: 8.5rem;
+  }
+  .ph-frame {
+    position: relative;
+  }
+  .ph-frame::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-s)) calc(-1 * var(--space-s)) var(--space-s) var(--space-s);
+    border: 2px solid var(--red);
+    pointer-events: none;
+  }
+  .ph-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.6);
+  }
+  .ph-illu {
+    padding: 5% 4%;
+    background: light-dark(#ffffff, #26262d);
+    color: var(--text);
+  }
+  .ph-logo {
+    aspect-ratio: 3 / 2;
+    padding: 10% 12%;
+    background: var(--logo-tile);
+  }
+  .ph-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .ph-poster {
+    aspect-ratio: 2 / 3;
+    background: #111;
+  }
+  .ph-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (min-width: 600px) {
+    .page-header {
+      --tile-w: 15rem;
+    }
+    [data-visual="photo"] {
+      --tile-w: min(100%, 30rem);
+    }
+    [data-visual="poster"] {
+      --tile-w: 10rem;
+    }
+  }
+  @media (min-width: 900px) {
+    .ph-band {
+      padding-top: var(--space-2xl);
+    }
+    .ph-grid {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: var(--space-2xl);
+    }
+    .ph-text {
+      align-self: center;
+    }
+    .has-visual .ph-text {
+      padding-bottom: calc(var(--overhang) * 0.5);
+    }
+    .page-header {
+      --tile-w: 22rem;
+    }
+    [data-visual="logo"] {
+      --tile-w: 20rem;
+    }
+    [data-visual="photo"] {
+      --tile-w: 28rem;
+    }
+    [data-visual="poster"] {
+      --tile-w: 13rem;
+    }
   }
 </style>

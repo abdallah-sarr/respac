@@ -39,6 +39,10 @@
   /* Illustrations au trait : fond doux et « papier » des objets dessinés */
   --illu-bg: light-dark(#f3eee8, #1b1b20);
   --illu-paper: light-dark(#ffffff, #24242b);
+  /* Bandeaux sombres (héros, en-têtes de page, bande de contact), un peu plus clairs que la page en thème sombre */
+  --band-bg: light-dark(#0b0b0d, #1b1b20);
+  /* Retrait des bandeaux par rapport aux bords de la fenêtre */
+  --inset: clamp(0.5rem, 1.2vw, 1rem);
 
   --font-sans: var(--font-raleway), system-ui, sans-serif;
 
@@ -119,6 +123,10 @@
   button {
     cursor: pointer;
   }
+  /* Un élément masqué le reste, même si un composant lui donne un display */
+  [hidden] {
+    display: none !important;
+  }
   ul[role="list"],
   ol[role="list"] {
     list-style: none;
@@ -167,6 +175,8 @@
   }
   main {
     flex: 1;
+    /* Les éléments qui glissent depuis les côtés ne créent pas de défilement horizontal */
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -273,6 +283,33 @@
     stroke-dasharray: 6 9;
   }
 
+  /* ---------- Surfaces sombres ---------- */
+  /* Jetons du thème sombre, quel que soit le thème de la page (bandeaux, salle de cinéma) */
+  .on-dark {
+    --text: #f3f2f0;
+    --text-muted: #b9b5af;
+    --text-subtle: #8f8b86;
+    --accent: #ff4d55;
+    --accent-soft: #3a1215;
+    --surface: #16161a;
+    --surface-2: #26262d;
+    --surface-raised: #1f1f24;
+    --border: #2c2c33;
+    --border-strong: #46464f;
+    --ink: #f3f2f0;
+    --on-ink: #0b0b0d;
+    --rule: 3px solid #f3f2f0;
+    --illu-bg: #18181c;
+    --illu-paper: #222228;
+    --focus: #8ab4ff;
+    color: var(--text);
+  }
+  /* Bandeau sombre, en léger retrait des bords de la fenêtre */
+  .band {
+    margin-inline: var(--inset);
+    background: var(--band-bg);
+  }
+
   .container {
     width: min(100% - 2 * var(--gutter), var(--container));
     margin-inline: auto;
@@ -287,6 +324,10 @@
   }
   .section-tight {
     padding-block: var(--space-2xl);
+  }
+  /* Sous un en-tête de page, la première section ne double pas l'espace laissé par le visuel */
+  .page-header + .section {
+    padding-top: var(--space-2xl);
   }
   .section-alt {
     background: var(--surface);
@@ -439,6 +480,15 @@
     border-color: #fff;
     --btn-bg: #f1f1f1;
   }
+  /* Bouton clair sur fond sombre */
+  .btn-ghost-light {
+    --btn-fg: #fff;
+    --btn-border: rgb(255 255 255 / 0.55);
+  }
+  .btn-ghost-light:hover {
+    --btn-bg: rgb(255 255 255 / 0.1);
+    border-color: #fff;
+  }
   .btn-small {
     min-height: 38px;
     padding: 0.5em 1em;
@@ -492,6 +542,8 @@
   }
   .card-link:hover {
     border-color: var(--ink);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-m);
   }
   /* Toute la carte est cliquable via le lien principal */
   .card-link .stretched::after {
@@ -524,6 +576,66 @@
     gap: var(--space-xs);
     list-style: none;
     padding: 0;
+  }
+
+  /* Filtres : une même pastille pour l'annuaire, l'agenda, les actualités */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 38px;
+    padding: 0.35rem 0.95rem;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.2;
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .filter-chip:hover {
+    border-color: var(--ink);
+  }
+  .filter-chip .n {
+    font-weight: 500;
+    opacity: 0.65;
+  }
+  .filter-chip[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-ink);
+  }
+
+  /* Titre de bloc (sous-partie, mois) : prolongé d'un filet */
+  .block-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    margin-bottom: var(--space-l);
+    font-size: var(--step-2);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .block-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-strong);
+  }
+  /* Petite note de bas de section */
+  .footnote {
+    margin-top: var(--space-xl);
+    max-width: 80ch;
+    font-size: var(--step--1);
+    color: var(--text-muted);
   }
 
   .grid {
@@ -620,6 +732,35 @@
   }
 }
 
+/* ------------------------------------------------------------ apparition */
+/*
+ * Les éléments marqués data-reveal apparaissent quand ils entrent dans la fenêtre :
+ * « up » (par défaut) monte, « left » et « right » glissent depuis leur côté.
+ * La classe .reveal (posée sur <html> par le script de BaseLayout) n'existe que si JavaScript tourne.
+ */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: var(--rx, 0) var(--ry, 28px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal [data-reveal]:not(.in):not([data-reveal="draw"]) {
+    opacity: 0;
+  }
+  .reveal [data-reveal].in:not([data-reveal="draw"]) {
+    animation: reveal 0.9s var(--ease) var(--delay, 0s) backwards;
+  }
+  [data-reveal="left"] {
+    --rx: -44px;
+    --ry: 0;
+  }
+  [data-reveal="right"] {
+    --rx: 44px;
+    --ry: 0;
+  }
+}
+
 @layer utilities {
   .mt-s {
     margin-top: var(--space-s);
@@ -653,5 +794,9 @@
   }
   .prose {
     max-width: none;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    animation: none !important;
   }
 }

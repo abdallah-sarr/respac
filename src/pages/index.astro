@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Coins, ExternalLink, Globe, GraduationCap, Lightbulb, MapPin, Megaphone, Scale, Tag } from "@lucide/astro";
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ExternalLink, MapPin, Scale, Tag } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FilmPoster from "../components/FilmPoster.astro";
 import Photo from "../components/Photo.astro";
@@ -9,9 +9,10 @@ import Chapter from "../components/Chapter.astro";
 import Thread from "../components/Thread.astro";
 import Illustration from "../components/Illustration.astro";
 import Piliers from "../components/Piliers.astro";
-import SocialIcon from "../components/SocialIcon.astro";
-import { site, socials } from "../data/site";
-import { accroche, adhesionIntro, contactIntro, espace, missions, presentation } from "../data/reseau";
+import Missions from "../components/Missions.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { site } from "../data/site";
+import { accroche, adhesionIntro, espace, presentation } from "../data/reseau";
 import { getPhoto, photos } from "../data/photos";
 import { partenaires } from "../data/partenaires";
 import armoiries from "../assets/partners/armoiries-senegal.png";
@@ -63,8 +64,6 @@ const visuel = (a: NonNullable<typeof une>) => ({
   poster: getPhoto(a.data.photo) ? undefined : posterFor(a.data.film),
 });
 const uneVisuel = une ? visuel(une) : undefined;
-
-const missionIcons = { megaphone: Megaphone, scale: Scale, lightbulb: Lightbulb, coins: Coins, graduation: GraduationCap, globe: Globe };
 
 /** Les autres pages de référence sur le secteur, à côté des textes de loi. */
 const secteur = [
@@ -126,12 +125,12 @@ const secteur = [
       </div>
     </div>
     <div class="container">
-      <ul role="list" class="stats">
+      <ul role="list" class="stats" data-stagger>
         {
           stats.map((s) => (
             <li>
               <a href={s.href}>
-                <strong>{s.value}</strong>
+                <strong data-count={s.value}>{s.value}</strong>
                 <span>{s.label}</span>
               </a>
             </li>
@@ -150,20 +149,7 @@ const secteur = [
     </div>
     <Fragment slot="wide">
       <h3 class="title-chevrons wide-title">Nos objectifs</h3>
-      <ul role="list" class="objectifs">
-        {
-          missions.map((m) => {
-            const Icon = missionIcons[m.icon];
-            return (
-              <li>
-                <Icon aria-hidden="true" />
-                <h4>{m.title}</h4>
-                <p>{m.text}</p>
-              </li>
-            );
-          })
-        }
-      </ul>
+      <Missions headingLevel="h4" />
     </Fragment>
   </Chapter>
 
@@ -190,7 +176,7 @@ const secteur = [
     </div>
     <Fragment slot="wide">
       <h3 class="title-chevrons wide-title">Liste des entreprises</h3>
-      <ul role="list" class="logo-wall">
+      <ul role="list" class="logo-wall" data-stagger>
         {
           withLogo.map((m) => (
             <li>
@@ -243,7 +229,7 @@ const secteur = [
             </div>
           </article>
 
-          <ul role="list" class="breves">
+          <ul role="list" class="breves" data-stagger>
             {breves.map((a) => {
               const v = visuel(a);
               return (
@@ -282,7 +268,7 @@ const secteur = [
       <a href="/agenda" class="btn btn-ink btn-small">Tout l’agenda</a>
     </div>
     <Fragment slot="wide">
-      <ul role="list" class="events">
+      <ul role="list" class="events" data-stagger>
         {
           rendezVous.map((e) => {
             const photo = getPhoto(e.data.photo);
@@ -396,7 +382,7 @@ const secteur = [
     </div>
     <Fragment slot="wide">
       <div class="legal">
-        <ol role="list" class="laws">
+        <ol role="list" class="laws" data-stagger>
           {
             textes.map((t) => (
               <li>
@@ -411,7 +397,7 @@ const secteur = [
             ))
           }
         </ol>
-        <ul role="list" class="secteur">
+        <ul role="list" class="secteur" data-stagger="right">
           {
             secteur.map((s) => (
               <li>
@@ -449,7 +435,7 @@ const secteur = [
   <section class="section partners-section" aria-labelledby="partenaires-titre">
     <div class="container">
       <h2 id="partenaires-titre" class="title-chevrons partners-title">Partenaires</h2>
-      <ul role="list" class="partners">
+      <ul role="list" class="partners" data-stagger>
         {
           partenaires.map((p) => (
             <li class="partner">
@@ -500,38 +486,7 @@ const secteur = [
   </section>
 
   <!-- Contact et réseaux sociaux -->
-  <section class="cta-band" aria-labelledby="contact-titre">
-    <div class="container cta-inner">
-      <Illustration name="contact" class="cta-illu" />
-      <div class="cta-text">
-        <h2 id="contact-titre">{contactIntro.title}</h2>
-        <p>{contactIntro.text.replace(" ?", " ?")}</p>
-        <div class="cta-actions">
-          <a href="/contact" class="btn btn-primary">Formulaire de contact <ArrowRight aria-hidden="true" /></a>
-          <a href={`mailto:${site.email}`} class="btn btn-ghost-light">{site.email}</a>
-        </div>
-        <h3 class="follow-title">Suivez le {site.name}</h3>
-        <ul role="list" class="follow">
-          {
-            socials.map((s) => {
-              const El = s.href ? "a" : "span";
-              return (
-                <li>
-                  <El class="follow-item" {...(s.href ? { href: s.href, rel: "noopener", target: "_blank" } : {})}>
-                    <SocialIcon name={s.network} />
-                    <span>
-                      <strong>{s.label}</strong>
-                      <span>{s.handle}</span>
-                    </span>
-                  </El>
-                </li>
-              );
-            })
-          }
-        </ul>
-      </div>
-    </div>
-  </section>
+  <CtaBand />
 </BaseLayout>
 
 
@@ -588,14 +543,6 @@ const secteur = [
     color: var(--text-muted);
     font-size: var(--step-1);
     line-height: 1.5;
-  }
-  .btn-ghost-light {
-    --btn-fg: #fff;
-    --btn-border: rgb(255 255 255 / 0.6);
-  }
-  .btn-ghost-light:hover {
-    border-color: #fff;
-    background: rgb(255 255 255 / 0.1);
   }
 
   /* ---------- À la une ---------- */
@@ -1277,33 +1224,6 @@ const secteur = [
     font-size: var(--step-2);
     margin-bottom: var(--space-xl);
   }
-  .objectifs {
-    display: grid;
-    gap: var(--space-2xl) var(--space-xl);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  }
-  .objectifs li {
-    display: grid;
-    gap: var(--space-xs);
-    align-content: start;
-    padding-top: var(--space-m);
-    border-top: 1px solid var(--border-strong);
-  }
-  .objectifs :global(svg) {
-    width: 30px;
-    height: 30px;
-    margin-bottom: var(--space-xs);
-    color: var(--accent);
-    stroke-width: 1.75;
-  }
-  .objectifs h4 {
-    font-size: var(--step-1);
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  .objectifs p {
-    color: var(--text-muted);
-  }
   .arrow-list {
     justify-self: stretch;
     margin-top: var(--space-xs);
@@ -1382,7 +1302,7 @@ const secteur = [
     --illu-paper: #222228;
     --shadow-l: 0 30px 60px -20px rgb(0 0 0 / 0.8);
     padding-top: var(--space-3xl);
-    background: #0b0b0d;
+    background: var(--band-bg);
     color: var(--text);
   }
 
@@ -1395,97 +1315,6 @@ const secteur = [
   .partners-title {
     font-size: var(--step-3);
     margin-bottom: var(--space-2xl);
-  }
-
-  /* ---------- Contact et réseaux sociaux ---------- */
-  .cta-band {
-    --illu-bg: #18181c;
-    --illu-paper: #222228;
-    padding-block: var(--space-3xl);
-    background: #0b0b0d;
-    color: #f3f2f0;
-    border-top: 6px solid var(--red);
-  }
-  .cta-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-xl);
-    align-items: center;
-  }
-  .cta-band :global(.cta-illu) {
-    width: min(100%, 320px);
-    margin-inline: auto;
-  }
-  .cta-text {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-    gap: var(--space-s);
-  }
-  .cta-band h2 {
-    font-size: var(--step-4);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.04;
-  }
-  .cta-band p {
-    max-width: 46ch;
-    color: #b9b5af;
-    font-size: var(--step-1);
-    line-height: 1.45;
-  }
-  .cta-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    margin-top: var(--space-s);
-  }
-  .follow-title {
-    margin-top: var(--space-xl);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #b9b5af;
-  }
-  .follow {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-    gap: var(--space-s);
-    justify-self: stretch;
-    max-width: 560px;
-  }
-  .follow-item {
-    display: flex;
-    align-items: center;
-    gap: var(--space-s);
-    padding: var(--space-s) var(--space-m);
-    border: 1px solid #3d3d46;
-    color: #f3f2f0;
-    text-decoration: none;
-  }
-  a.follow-item:hover {
-    border-color: #ff4d55;
-  }
-  .follow-item :global(svg) {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    color: #ff4d55;
-  }
-  .follow-item > span {
-    display: grid;
-    line-height: 1.3;
-  }
-  .follow-item strong {
-    font-size: var(--step--1);
-  }
-  .follow-item span span {
-    font-size: var(--step--1);
-    color: #b9b5af;
-  }
-  .cta-band :global(:focus-visible) {
-    outline-color: #fff;
   }
 
   @media (min-width: 900px) {
@@ -1525,14 +1354,6 @@ const secteur = [
     .legal {
       grid-template-columns: 1.2fr 1fr;
       align-items: start;
-    }
-    .cta-inner {
-      grid-template-columns: 5fr 7fr;
-      gap: var(--space-3xl);
-    }
-    .cta-band :global(.cta-illu) {
-      width: 100%;
-      max-width: 420px;
     }
   }
   @media (max-width: 600px) {

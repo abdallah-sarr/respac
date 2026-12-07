@@ -1,0 +1,57 @@
+---
+/** Les six objectifs du RESPAC (textes de l'institution), chacun avec son pictogramme. */
+import { Coins, Globe, GraduationCap, Lightbulb, Megaphone, Scale } from "@lucide/astro";
+import { missions } from "../data/reseau";
+
+interface Props {
+  headingLevel?: "h3" | "h4";
+}
+const { headingLevel: H = "h3" } = Astro.props;
+const icons = { megaphone: Megaphone, scale: Scale, lightbulb: Lightbulb, coins: Coins, graduation: GraduationCap, globe: Globe };
+---
+
+<ul role="list" class="objectifs" data-stagger>
+  {
+    missions.map((m) => {
+      const Icon = icons[m.icon];
+      return (
+        <li>
+          <Icon aria-hidden="true" />
+          <H>{m.title}</H>
+          <p>{m.text}</p>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .objectifs {
+    display: grid;
+    gap: var(--space-2xl) var(--space-xl);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+  li {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--border-strong);
+  }
+  li :global(svg) {
+    width: 30px;
+    height: 30px;
+    margin-bottom: var(--space-xs);
+    color: var(--accent);
+    stroke-width: 1.75;
+  }
+  h3,
+  h4 {
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  p {
+    color: var(--text-muted);
+  }
+</style>

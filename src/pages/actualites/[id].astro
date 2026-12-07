@@ -4,10 +4,9 @@ import { render, type CollectionEntry } from "astro:content";
 import { ArrowLeft, ExternalLink } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import CtaBand from "../../components/CtaBand.astro";
 import NewsCard from "../../components/NewsCard.astro";
 import MemberCard from "../../components/MemberCard.astro";
-import { Image } from "astro:assets";
-import Photo from "../../components/Photo.astro";
 import { getPhoto } from "../../data/photos";
 import { getActualites, getMembres, posterFor } from "../../lib/content";
 import { formatDate, isoDate } from "../../lib/format";
@@ -43,7 +42,15 @@ const jsonLd = {
 ---
 
 <BaseLayout title={title} description={summary} type="article" jsonLd={jsonLd}>
-  <PageHeader long title={title} crumbs={[{ href: "/actualites", label: "Actualités" }]}>
+  <PageHeader
+    long
+    title={title}
+    crumbs={[{ href: "/actualites", label: "Actualités" }]}
+    photo={photo}
+    poster={poster}
+    posterAlt="Affiche du film"
+    illustration="journal"
+  >
     <p class="meta">
       <time datetime={isoDate(date)}>{formatDate(date)}</time>
       {tags.map((t) => <span class="chip">{t}</span>)}
@@ -52,15 +59,6 @@ const jsonLd = {
 
   <article class="section-tight">
     <div class="container-narrow">
-      {photo && <Photo photo={photo} class="article-photo" sizes="(min-width: 800px) 780px, 100vw" widths={[480, 800, 1200, 1600]} loading="eager" />}
-      {
-        poster && (
-          <figure class="article-poster">
-            <Image src={poster} alt={`Affiche du film`} widths={[360]} sizes="220px" loading="eager" />
-            <figcaption>Affiche du film (Pathé Dakar)</figcaption>
-          </figure>
-        )
-      }
       <p class="lead summary">{summary}</p>
       <div class="prose mt-l">
         <Content />
@@ -79,7 +77,7 @@ const jsonLd = {
       {
         membres.length > 0 && (
           <section class="mt-2xl" aria-labelledby="membres">
-            <h2 id="membres" class="h">Membres cités</h2>
+            <h2 id="membres" class="block-title">Membres cités</h2>
             <div class="grid members">
               {membres.map((m) => (
                 <MemberCard member={m} />
@@ -99,8 +97,8 @@ const jsonLd = {
     autres.length > 0 && (
       <section class="section-tight section-alt" aria-labelledby="autres">
         <div class="container">
-          <h2 id="autres" class="h">À lire aussi</h2>
-          <div class="grid">
+          <h2 id="autres" class="block-title">À lire aussi</h2>
+          <div class="grid" data-stagger>
             {autres.map((a) => (
               <NewsCard item={a} visual />
             ))}
@@ -109,6 +107,8 @@ const jsonLd = {
       </section>
     )
   }
+
+  <CtaBand />
 </BaseLayout>
 
 <style>
@@ -117,27 +117,7 @@ const jsonLd = {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-xs) var(--space-s);
-    margin-top: var(--space-l);
     font-weight: 600;
-  }
-  .container-narrow :global(.article-photo) {
-    aspect-ratio: 16 / 9;
-    margin-bottom: var(--space-xl);
-    border-radius: var(--radius-l);
-  }
-  .article-poster {
-    float: right;
-    width: min(40%, 220px);
-    margin: 0 0 var(--space-m) var(--space-l);
-  }
-  .article-poster :global(img) {
-    border-radius: var(--radius-m);
-    box-shadow: var(--shadow-m);
-  }
-  .article-poster figcaption {
-    margin-top: 0.4rem;
-    font-size: 0.75rem;
-    color: var(--text-subtle);
   }
   .summary {
     color: var(--text);
@@ -149,10 +129,6 @@ const jsonLd = {
     align-items: flex-start;
     gap: var(--space-m);
     background: var(--surface);
-  }
-  .h {
-    font-size: var(--step-2);
-    margin-bottom: var(--space-l);
   }
   .members {
     --min: 240px;

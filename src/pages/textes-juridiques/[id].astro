@@ -1,9 +1,10 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { render, type CollectionEntry } from "astro:content";
-import { ArrowLeft, ArrowRight, List, Printer } from "@lucide/astro";
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, List, Printer, Search, X } from "@lucide/astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import CtaBand from "../../components/CtaBand.astro";
 import { getTextes } from "../../lib/content";
 import { formatDate, isoDate } from "../../lib/format";
 
@@ -54,7 +55,23 @@ const jsonLd = {
   </PageHeader>
 
   <div class="container layout section-tight">
-    <nav class="toc no-print" aria-labelledby="toc-title">
+    <aside class="toc no-print">
+      <div class="finder" role="search" hidden>
+        <label class="finder-field">
+          <Search aria-hidden="true" />
+          <span class="visually-hidden">Rechercher dans le texte</span>
+          <input type="search" id="find" placeholder="Rechercher dans le texte…" autocomplete="off" enterkeyhint="search" />
+        </label>
+        <div class="finder-bar" id="finder-bar" hidden>
+          <span id="find-count" aria-live="polite"></span>
+          <span class="finder-nav">
+            <button type="button" id="find-prev" aria-label="Résultat précédent"><ChevronUp aria-hidden="true" /></button>
+            <button type="button" id="find-next" aria-label="Résultat suivant"><ChevronDown aria-hidden="true" /></button>
+            <button type="button" id="find-clear" aria-label="Effacer la recherche"><X aria-hidden="true" /></button>
+          </span>
+        </div>
+      </div>
+      <nav aria-labelledby="toc-title">
       <details open>
         <summary id="toc-title"><List aria-hidden="true" /> Sommaire</summary>
         <ol role="list">
@@ -78,9 +95,10 @@ const jsonLd = {
           }
         </ol>
       </details>
-    </nav>
+      </nav>
+    </aside>
 
-    <article class="prose law">
+    <article class="prose law" data-read-progress>
       <Content />
     </article>
   </div>
@@ -109,6 +127,8 @@ const jsonLd = {
       )
     }
   </nav>
+
+  <CtaBand />
 </BaseLayout>
 
 <script>
@@ -144,6 +164,88 @@ const jsonLd = {
     { rootMargin: "-80px 0px -70% 0px" },
   );
   document.querySelectorAll(".law h2[id], .law h3[id]").forEach((h) => observer.observe(h));
+
+  // Recherche dans le texte : surligne les occurrences (sans tenir compte des accents ni des majuscules)
+  const law = document.querySelector<HTMLElement>(".law")!;
+  const finder = document.querySelector<HTMLElement>(".finder")!;
+  const input = document.querySelector<HTMLInputElement>("#find")!;
+  const bar = document.querySelector<HTMLElement>("#finder-bar")!;
+  const count = document.querySelector<HTMLElement>("#find-count")!;
+  finder.hidden = false;
+  const fold = (s: string) =>
+    [...s].map((c) => {
+      const f = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      return f.length === c.length ? f : c.toLowerCase().slice(0, c.length);
+    }).join("");
+  let marks: HTMLElement[] = [];
+  let hit = -1;
+  const clear = () => {
+    for (const m of marks) {
+      const parent = m.parentNode;
+      m.replaceWith(document.createTextNode(m.textContent ?? ""));
+      parent?.normalize();
+    }
+    marks = [];
+    hit = -1;
+  };
+  const go = (i: number) => {
+    if (!marks.length) return;
+    marks[hit]?.classList.remove("current");
+    hit = (i + marks.length) % marks.length;
+    const m = marks[hit]!;
+    m.classList.add("current");
+    m.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    count.textContent = `${hit + 1} sur ${marks.length}`;
+  };
+  const search = () => {
+    clear();
+    const q = fold(input.value.trim());
+    bar.hidden = q.length < 2;
+    if (q.length < 2) return;
+    const walker = document.createTreeWalker(law, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+    for (const node of nodes) {
+      const text = fold(node.data);
+      const hits: number[] = [];
+      for (let i = text.indexOf(q); i !== -1 && marks.length + hits.length < 500; i = text.indexOf(q, i + q.length)) hits.push(i);
+      // De la fin vers le début, pour garder les positions valables
+      const found: HTMLElement[] = [];
+      for (const i of hits.reverse()) {
+        const match = node.splitText(i);
+        match.splitText(q.length);
+        const mark = document.createElement("mark");
+        mark.className = "hit";
+        match.replaceWith(mark);
+        mark.appendChild(match);
+        found.unshift(mark);
+      }
+      marks.push(...found);
+    }
+    if (marks.length) go(0);
+    else count.textContent = "Aucun résultat";
+  };
+  let timer: number | undefined;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(search, 180);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      go(hit + (e.shiftKey ? -1 : 1));
+    } else if (e.key === "Escape") {
+      input.value = "";
+      search();
+    }
+  });
+  document.querySelector("#find-next")!.addEventListener("click", () => go(hit + 1));
+  document.querySelector("#find-prev")!.addEventListener("click", () => go(hit - 1));
+  document.querySelector("#find-clear")!.addEventListener("click", () => {
+    input.value = "";
+    search();
+    input.focus();
+  });
 </script>
 
 <style>
@@ -165,10 +267,89 @@ const jsonLd = {
     gap: var(--space-xl);
   }
 
+  .toc {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
   .toc details {
     border: 1px solid var(--border);
     border-radius: var(--radius-m);
     background: var(--surface);
+  }
+
+  /* Recherche dans le texte */
+  .finder {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .finder-field {
+    position: relative;
+    display: block;
+  }
+  .finder-field :global(svg) {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: 18px;
+    height: 18px;
+    color: var(--text-subtle);
+    pointer-events: none;
+  }
+  .finder input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0.6rem 0.9rem 0.6rem 2.6rem;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-raised);
+    transition: border-color 0.2s var(--ease);
+  }
+  .finder input:focus {
+    border-color: var(--red);
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 18%, transparent);
+  }
+  .finder-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .finder-nav {
+    display: flex;
+    gap: 4px;
+  }
+  .finder-nav button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+  }
+  .finder-nav button:hover {
+    border-color: var(--ink);
+  }
+  .finder-nav :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .law :global(mark.hit) {
+    padding: 0 0.05em;
+    background: color-mix(in srgb, var(--flag-yellow) 55%, transparent);
+    color: inherit;
+  }
+  .law :global(mark.hit.current) {
+    background: var(--red);
+    color: #fff;
+  }
+  .law :global(mark.hit) {
+    scroll-margin: calc(var(--header-h) + 4rem);
   }
   .toc summary {
     display: flex;
@@ -280,7 +461,7 @@ const jsonLd = {
       top: calc(var(--header-h) + 1.5rem);
     }
     .toc details > ol {
-      max-height: calc(100dvh - var(--header-h) - 7rem);
+      max-height: calc(100dvh - var(--header-h) - 12rem);
     }
     .toc summary {
       pointer-events: none;

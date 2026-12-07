@@ -11,11 +11,11 @@ import { contactIntro } from "../data/reseau";
   title="Contact"
   description={`Écrire au ${site.name} : adhésion, projet de tournage, presse, mise à jour d’une fiche membre.`}
 >
-  <PageHeader eyebrow="Contact" title={contactIntro.title} lead={contactIntro.text.replace(" ?", "\u00a0?")} />
+  <PageHeader eyebrow="Contact" title={contactIntro.title} lead={contactIntro.text.replace(" ?", "\u00a0?")} illustration="contact" />
 
   <section class="section-tight">
     <div class="container layout">
-      <form class="card form" action="/api/contact" method="post" id="contact-form">
+      <form class="card form" data-reveal="left" action="/api/contact" method="post" id="contact-form">
         <div class="row">
           <div class="field">
             <label for="nom">Nom et prénom</label>
@@ -58,7 +58,7 @@ import { contactIntro } from "../data/reseau";
         </div>
       </form>
 
-      <aside class="side">
+      <aside class="side" data-stagger="right">
         <div class="card">
           <h2 class="side-title">Par e-mail</h2>
           <p class="line">

@@ -23,10 +23,10 @@ const { id, illustration, side = "left", num, kicker, title, class: className } 
 
 <section class:list={["chapter", className]} data-side={side} aria-labelledby={id}>
   <div class="container chapter-head">
-    <div class="chapter-illu">
+    <div class="chapter-illu" data-reveal={side}>
       <Illustration name={illustration} />
     </div>
-    <div class="chapter-body">
+    <div class="chapter-body" data-reveal={side === "left" ? "right" : "left"}>
       <p class="chapter-kicker">
         {num && <span class="chapter-num">{num}</span>}
         {kicker}

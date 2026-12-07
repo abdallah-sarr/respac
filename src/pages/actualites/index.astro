@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import CtaBand from "../../components/CtaBand.astro";
 import NewsCard from "../../components/NewsCard.astro";
 import { getActualites } from "../../lib/content";
 
@@ -16,26 +17,29 @@ const [une, ...autres] = actualites;
     eyebrow="Actualités"
     title="Le secteur en bref"
     lead="Festivals, films, politiques publiques : l’actualité du cinéma sénégalais résumée en quelques lignes, avec un lien vers chaque article d’origine."
+    illustration="journal"
   />
 
   <section class="section-tight">
     <div class="container">
       {
         une && (
-          <div class="une">
+          <div class="une" data-reveal>
             <NewsCard item={une} headingLevel="h2" featured visual sizes="(min-width: 1200px) 1200px, 100vw" />
           </div>
         )
       }
-      <div class="grid list">
+      <div class="grid list" data-stagger>
         {autres.map((a) => <NewsCard item={a} headingLevel="h2" visual />)}
       </div>
-      <p class="note muted">
+      <p class="footnote">
         Les résumés sont rédigés par le RESPAC à partir des articles cités ; les textes complets appartiennent à leurs
         éditeurs.
       </p>
     </div>
   </section>
+
+  <CtaBand />
 </BaseLayout>
 
 <style>
@@ -51,9 +55,5 @@ const [une, ...autres] = actualites;
   }
   .list {
     --min: 300px;
-  }
-  .note {
-    margin-top: var(--space-2xl);
-    font-size: var(--step--1);
   }
 </style>

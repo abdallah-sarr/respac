@@ -2,6 +2,7 @@
 import { ArrowRight, Ban, BadgeCheck, CalendarClock, Clock, FileCheck, HandCoins, UsersRound } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
+import CtaBand from "../components/CtaBand.astro";
 import MemberCard from "../components/MemberCard.astro";
 import { getMembres } from "../lib/content";
 
@@ -10,6 +11,19 @@ const loi = "/textes-juridiques/loi-2002-18";
 
 // Sociétés membres qui déclarent une activité de production exécutive
 const executifs = (await getMembres()).filter((m) => m.data.activities.some((a) => /production exécutive|services de production/i.test(a)));
+
+/** Pièces du dossier, d'après l'article 4 du décret n° 2004-735. */
+const pieces = [
+  "Prénoms, noms et adresse du demandeur",
+  "Deux exemplaires du scénario du projet de film",
+  "Un synopsis",
+  "Un devis du film",
+  "Les dates, lieux et durée de tournage",
+  "Une fiche technique du projet de film",
+  "La liste des techniciens sénégalais engagés ou pressentis pour le tournage du projet de film",
+  "La liste des acteurs",
+  "Le curriculum vitae du demandeur",
+];
 
 const etapes = [
   {
@@ -53,6 +67,7 @@ const etapes = [
     eyebrow="Production"
     title="Tourner au Sénégal"
     lead="Tout tournage d’œuvre cinématographique ou audiovisuelle au Sénégal est soumis à autorisation. Voici ce que prévoient les textes, étape par étape."
+    illustration="carte"
   >
     <p class="refs">
       D’après la <a href={loi}>loi n° 2002-18</a> et le <a href={decret}>décret n° 2004-735</a>.
@@ -61,11 +76,16 @@ const etapes = [
 
   <section class="section-tight" aria-labelledby="etapes">
     <div class="container">
-      <h2 id="etapes" class="h">Les étapes</h2>
-      <ol role="list" class="steps">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Démarches</p>
+          <h2 id="etapes" class="section-title">Les étapes</h2>
+        </div>
+      </div>
+      <ol role="list" class="steps" id="steps">
         {
           etapes.map(({ icon: Icon, title, text, ref }, i) => (
-            <li class="step">
+            <li class="step" data-reveal="left">
               <span class="step-num" aria-hidden="true">
                 {i + 1}
               </span>
@@ -84,10 +104,51 @@ const etapes = [
     </div>
   </section>
 
-  <section class="section-tight section-alt" aria-labelledby="regles">
+  <section class="section-tight section-alt" aria-labelledby="dossier">
+    <div class="container dossier">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Pense-bête</p>
+          <h2 id="dossier" class="section-title">Le dossier de demande</h2>
+          <p>Les pièces exigées par le décret. Cochez-les au fur et à mesure : la liste reste enregistrée dans votre navigateur.</p>
+        </div>
+      </div>
+      <div class="checklist" id="checklist" data-reveal>
+        <div class="check-top">
+          <p class="check-count" aria-live="polite">
+            <strong id="check-n">0</strong> / {pieces.length} pièces prêtes
+          </p>
+          <div class="check-bar" aria-hidden="true"><span id="check-bar"></span></div>
+        </div>
+        <ul role="list" class="checks">
+          {
+            pieces.map((piece, i) => (
+              <li>
+                <label>
+                  <input type="checkbox" value={i} />
+                  <span>{piece}</span>
+                </label>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="check-foot">
+          <a href={`${decret}#article-4`} class="source-link">Décret, art. 4</a>
+          <button type="button" class="filter-chip" id="check-reset" hidden>Tout décocher</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="regles">
     <div class="container">
-      <h2 id="regles" class="h">À savoir</h2>
-      <div class="grid rules">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Règles</p>
+          <h2 id="regles" class="section-title">À savoir</h2>
+        </div>
+      </div>
+      <div class="grid rules" data-stagger>
         <div class="card">
           <Ban aria-hidden="true" class="rule-icon" />
           <h3>Zones soumises à restriction</h3>
@@ -127,7 +188,7 @@ const etapes = [
           </p>
         </div>
       </div>
-      <p class="caveat muted">
+      <p class="footnote">
         La loi n° 2002-18 (art. 5) fixe la redevance du long métrage étranger à 600 000 francs, le décret n° 2004-735
         (art. 7) à 300 000 francs. Faites confirmer le montant applicable auprès du ministère chargé de la cinématographie.
       </p>
@@ -136,7 +197,7 @@ const etapes = [
 
   {
     executifs.length > 0 && (
-      <section class="section-tight" aria-labelledby="partenaires">
+      <section class="section-tight section-alt" aria-labelledby="partenaires">
         <div class="container">
           <div class="section-head">
             <div>
@@ -148,7 +209,7 @@ const etapes = [
               Tout l’annuaire <ArrowRight aria-hidden="true" />
             </a>
           </div>
-          <div class="grid partners">
+          <div class="grid partners" data-stagger>
             {executifs.map((m) => (
               <MemberCard member={m} />
             ))}
@@ -158,44 +219,105 @@ const etapes = [
     )
   }
 
-  <section class="section-tight">
-    <div class="container-narrow text-center">
-      <h2 class="h">Un projet de tournage ?</h2>
-      <p class="muted">Le RESPAC peut vous orienter vers les sociétés de production de son réseau.</p>
-      <a href="/contact?objet=tournage" class="btn btn-primary mt-l">Contacter le RESPAC <ArrowRight aria-hidden="true" /></a>
-    </div>
-  </section>
+  <CtaBand
+    id="projet-titre"
+    title="Un projet de tournage\u00a0?"
+    text="Le RESPAC peut vous orienter vers les sociétés de production de son réseau."
+    actions={[{ href: "/contact?objet=tournage", label: "Contacter le RESPAC", primary: true }]}
+  />
 </BaseLayout>
+
+<script>
+  // Frise des étapes : le fil rouge se remplit au fil de la lecture
+  const steps = document.getElementById("steps");
+  if (steps && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    steps.classList.add("live");
+    const items = [...steps.children] as HTMLElement[];
+    const update = () => {
+      const line = innerHeight * 0.62;
+      const r = steps.getBoundingClientRect();
+      const fill = Math.min(1, Math.max(0, (line - r.top - 24) / Math.max(1, r.height - 48)));
+      steps.style.setProperty("--fill", fill.toFixed(3));
+      for (const li of items) li.classList.toggle("done", li.getBoundingClientRect().top + 24 <= line);
+    };
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    update();
+  }
+
+  // Pense-bête du dossier, gardé dans le navigateur
+  const KEY = "respac-dossier-tournage";
+  const list = document.getElementById("checklist");
+  if (list) {
+    const boxes = [...list.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+    const n = document.getElementById("check-n")!;
+    const bar = document.getElementById("check-bar")!;
+    const reset = document.getElementById("check-reset")!;
+    const save = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(boxes.filter((b) => b.checked).map((b) => b.value)));
+      } catch {}
+    };
+    const sync = () => {
+      const done = boxes.filter((b) => b.checked).length;
+      n.textContent = String(done);
+      bar.style.width = `${(done / boxes.length) * 100}%`;
+      list.classList.toggle("complete", done === boxes.length);
+      reset.hidden = done === 0;
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[];
+      for (const b of boxes) b.checked = saved.includes(b.value);
+    } catch {}
+    for (const b of boxes) {
+      b.addEventListener("change", () => {
+        save();
+        sync();
+      });
+    }
+    reset.addEventListener("click", () => {
+      for (const b of boxes) b.checked = false;
+      save();
+      sync();
+    });
+    sync();
+  }
+</script>
 
 <style>
   .refs {
     margin-top: var(--space-m);
     color: var(--text-muted);
   }
-  .h {
-    font-size: var(--step-3);
-    margin-bottom: var(--space-l);
-  }
   .steps {
-    display: grid;
-    gap: var(--space-m);
-    counter-reset: step;
-  }
-  .step {
-    display: grid;
-    grid-template-columns: 3rem 1fr;
-    gap: var(--space-m);
+    --fill: 1;
     position: relative;
+    display: grid;
+    gap: var(--space-m);
   }
-  .step:not(:last-child)::before {
+  /* Le fil de la frise, et sa partie rouge qui avance avec la lecture */
+  .steps::before,
+  .steps::after {
     content: "";
     position: absolute;
     left: 1.5rem;
-    top: 3rem;
-    bottom: calc(-1 * var(--space-m));
+    top: 1.5rem;
+    bottom: 1.5rem;
     width: 2px;
     margin-left: -1px;
-    background: var(--border);
+    background: var(--border-strong);
+  }
+  .steps::after {
+    background: var(--red);
+    transform-origin: top;
+    scale: 1 var(--fill);
+  }
+  .step {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--space-m);
   }
   .step-num {
     display: grid;
@@ -203,11 +325,18 @@ const etapes = [
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
+    border: 2px solid var(--red);
     background: var(--red);
     color: #fff;
-    font-weight: 600;
+    font-weight: 700;
     font-size: var(--step-1);
-    position: relative;
+    transition:
+      background-color 0.35s var(--ease),
+      color 0.35s var(--ease);
+  }
+  .steps.live .step:not(.done) .step-num {
+    background: var(--bg);
+    color: var(--accent);
   }
   .step-body {
     gap: var(--space-xs);
@@ -236,10 +365,108 @@ const etapes = [
     flex-wrap: wrap;
     gap: var(--space-m);
   }
-  .caveat {
-    margin-top: var(--space-l);
-    max-width: 80ch;
+
+  /* Pense-bête du dossier */
+  .checklist {
+    padding: var(--space-l);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--red);
+    background: var(--surface-raised);
+  }
+  .check-top {
+    display: grid;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-l);
+  }
+  .check-count {
     font-size: var(--step--1);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .check-count strong {
+    font-size: var(--step-3);
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .check-bar {
+    height: 6px;
+    background: var(--surface-2);
+  }
+  .check-bar span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--red);
+    transition: width 0.45s var(--ease);
+  }
+  .complete .check-bar span {
+    background: var(--flag-green);
+  }
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 0 var(--space-xl);
+  }
+  .checks li {
+    border-bottom: 1px solid var(--border);
+  }
+  .checks label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    cursor: pointer;
+  }
+  .checks input {
+    flex: none;
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin: 0.1em 0 0;
+    border: 2px solid var(--border-strong);
+    background: var(--surface-raised);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+  .checks input::after {
+    content: "";
+    width: 6px;
+    height: 11px;
+    margin-top: -2px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    rotate: 45deg;
+    scale: 0;
+    transition: scale 0.2s var(--ease);
+  }
+  .checks input:checked {
+    border-color: var(--red);
+    background: var(--red);
+  }
+  .checks input:checked::after {
+    scale: 1;
+  }
+  .checks label:hover input:not(:checked) {
+    border-color: var(--ink);
+  }
+  .checks input:checked + span {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--red) 70%, transparent);
+  }
+  .check-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
   }
   .partners {
     --min: 260px;

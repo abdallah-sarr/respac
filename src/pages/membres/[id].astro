@@ -1,10 +1,10 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { Image } from "astro:assets";
 import { Globe, Mail, MapPin, Phone } from "@lucide/astro";
 import SocialIcon from "../../components/SocialIcon.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHeader from "../../components/PageHeader.astro";
+import CtaBand from "../../components/CtaBand.astro";
 import LiteYouTube from "../../components/LiteYouTube.astro";
 import NewsCard from "../../components/NewsCard.astro";
 import { getActualites, getMembres, hasProfile, type Membre } from "../../lib/content";
@@ -56,6 +56,9 @@ const jsonLd = {
     title={d.name}
     lead={d.tagline}
     crumbs={[{ href: "/membres", label: "Membres" }]}
+    logo={d.logo}
+    logoAlt={`Logo de ${d.name}`}
+    illustration="camera"
   >
     {d.representative && <p class="rep">Représenté par <strong>{d.representative}</strong></p>}
   </PageHeader>
@@ -65,7 +68,7 @@ const jsonLd = {
       {
         d.description && (
           <section aria-labelledby="presentation">
-            <h2 id="presentation" class="h">Présentation</h2>
+            <h2 id="presentation" class="block-title">Présentation</h2>
             <p class="desc">{d.description}</p>
           </section>
         )
@@ -74,8 +77,8 @@ const jsonLd = {
       {
         d.productions.length > 0 && (
           <section aria-labelledby="productions">
-            <h2 id="productions" class="h">Productions</h2>
-            <ul role="list" class="films">
+            <h2 id="productions" class="block-title">Productions</h2>
+            <ul role="list" class="films" data-stagger>
               {d.productions.map((p) => (
                 <li>
                   <span class="year">{p.year ?? "—"}</span>
@@ -93,7 +96,7 @@ const jsonLd = {
       {
         d.videos.length > 0 && (
           <section aria-labelledby="videos">
-            <h2 id="videos" class="h">Réalisations en vidéo</h2>
+            <h2 id="videos" class="block-title">Réalisations en vidéo</h2>
             <div class="grid videos">
               {d.videos.map((v) => (
                 <LiteYouTube id={v.youtube} title={v.title} credit={v.credit} />
@@ -106,7 +109,7 @@ const jsonLd = {
       {
         news.length > 0 && (
           <section aria-labelledby="actualites">
-            <h2 id="actualites" class="h">Dans l’actualité</h2>
+            <h2 id="actualites" class="block-title">Dans l’actualité</h2>
             <div class="grid">
               {news.map((n) => (
                 <NewsCard item={n} />
@@ -118,14 +121,6 @@ const jsonLd = {
     </div>
 
     <aside class="side">
-      {
-        d.logo && (
-          <div class="logo-tile">
-            <Image src={d.logo} alt={`Logo de ${d.name}`} width={320} height={160} fit="contain" densities={[1, 2]} />
-          </div>
-        )
-      }
-
       {
         hasContact && (
           <section class="card" aria-labelledby="coordonnees">
@@ -195,6 +190,8 @@ const jsonLd = {
       </p>
     </aside>
   </div>
+
+  <CtaBand />
 </BaseLayout>
 
 <style>
@@ -213,10 +210,6 @@ const jsonLd = {
     display: grid;
     gap: var(--space-2xl);
     min-width: 0;
-  }
-  .h {
-    font-size: var(--step-2);
-    margin-bottom: var(--space-m);
   }
   .desc {
     max-width: 68ch;
@@ -256,23 +249,6 @@ const jsonLd = {
     gap: var(--space-l);
     align-content: start;
   }
-  .logo-tile {
-    position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 2 / 1;
-    padding: 1.5rem 2rem;
-    border-radius: var(--radius-l);
-    background: var(--logo-tile);
-    border: 1px solid var(--border);
-  }
-  .logo-tile img {
-    position: absolute;
-    inset: 14% 12%;
-    width: 76%;
-    height: 72%;
-    object-fit: contain;
-  }
   .side-title {
     font-size: var(--step--1);
     font-weight: 600;
@@ -307,7 +283,6 @@ const jsonLd = {
     place-items: center;
     width: 42px;
     height: 42px;
-    border-radius: 50%;
     border: 1px solid var(--border-strong);
     color: var(--text);
   }

@@ -73,7 +73,6 @@ const year = new Date().getFullYear();
             </li>
           ))
         }
-        <li><a href="/sitemap-index.xml">Plan du site (XML)</a></li>
       </ul>
     </nav>
   </div>
@@ -104,7 +103,10 @@ const year = new Date().getFullYear();
     display: grid;
     gap: var(--space-2xl) var(--space-xl);
     padding-block: var(--space-2xl);
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+  .about {
+    grid-column: 1 / -1;
   }
   .about img {
     width: 150px;
@@ -196,6 +198,9 @@ const year = new Date().getFullYear();
   @media (min-width: 720px) {
     .grid-footer {
       grid-template-columns: 1.6fr 1fr 1fr;
+    }
+    .about {
+      grid-column: auto;
     }
   }
 </style>

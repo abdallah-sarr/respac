@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import { ExternalLink, MapPin } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
+import CtaBand from "../components/CtaBand.astro";
 import FilmPoster from "../components/FilmPoster.astro";
 import Photo from "../components/Photo.astro";
 import { getPhoto, photos } from "../data/photos";
@@ -23,7 +24,8 @@ const prochainement = seances
 
 const byMonth = new Map<string, typeof prochainement>();
 for (const s of prochainement) {
-  const key = s.data.date ? formatDate(s.data.date, { month: "long", year: "numeric" }) : "Date à venir";
+  const month = s.data.date ? formatDate(s.data.date, { month: "long", year: "numeric" }) : "Date à venir";
+  const key = month.charAt(0).toUpperCase() + month.slice(1);
   byMonth.set(key, [...(byMonth.get(key) ?? []), s]);
 }
 
@@ -43,6 +45,7 @@ const galerie = [photos["pathe-dakar-nuit"], photos["pathe-dakar-hall"], photos[
     eyebrow="Au cinéma"
     title="Sur les écrans du Sénégal"
     lead="Les films à l’affiche et les prochaines sorties au Pathé Dakar, et les salles de cinéma du pays."
+    illustration="projecteur"
   >
     <p class="releve">
       Programme relevé le <time datetime={isoDate(contentUpdatedAt)}>{formatDate(contentUpdatedAt)}</time> sur{" "}
@@ -51,7 +54,7 @@ const galerie = [photos["pathe-dakar-nuit"], photos["pathe-dakar-hall"], photos[
     </p>
   </PageHeader>
 
-  <div class="container gallery" aria-label="Le Pathé Dakar en images">
+  <div class="container gallery" aria-label="Le Pathé Dakar en images" data-stagger>
     {galerie.map((ph, i) => <Photo photo={ph} class={`g${i}`} sizes={i === 0 ? "(min-width: 900px) 60vw, 100vw" : "(min-width: 900px) 30vw, 50vw"} widths={[480, 800, 1200]} loading={i === 0 ? "eager" : "lazy"} />)}
   </div>
 
@@ -66,7 +69,7 @@ const galerie = [photos["pathe-dakar-nuit"], photos["pathe-dakar-hall"], photos[
           Horaires sur pathe.sn <ExternalLink aria-hidden="true" />
         </a>
       </div>
-      <ul role="list" class="posters">
+      <ul role="list" class="posters" data-stagger>
         {
           affiche.map((f) => (
             <li>
@@ -91,8 +94,8 @@ const galerie = [photos["pathe-dakar-nuit"], photos["pathe-dakar-hall"], photos[
         {
           [...byMonth].map(([month, films]) => (
             <section class="month" aria-label={month}>
-              <h3 class="month-title">{month}</h3>
-              <ul role="list" class="posters posters-small">
+              <h3 class="block-title">{month}</h3>
+              <ul role="list" class="posters posters-small" data-stagger>
                 {films.map((f) => (
                   <li>
                     <FilmPoster film={f} showDate sizes="(min-width: 1200px) 160px, (min-width: 600px) 18vw, 45vw" />
@@ -115,7 +118,7 @@ const galerie = [photos["pathe-dakar-nuit"], photos["pathe-dakar-hall"], photos[
           <p>Les principaux lieux de projection recensés, avec leurs sources.</p>
         </div>
       </div>
-      <ul role="list" class="grid salles">
+      <ul role="list" class="grid salles" data-stagger>
         {
           salles.map((s) => (
             <li class:list={["card", "salle", { closed: s.data.status === "fermée", "has-photo": sallePhotos[s.id] }]}>
@@ -173,6 +176,8 @@ const galerie = [photos["pathe-dakar-nuit"], photos["pathe-dakar-hall"], photos[
       </ul>
     </div>
   </section>
+
+  <CtaBand />
 </BaseLayout>
 
 <style>
@@ -190,7 +195,7 @@ const galerie = [photos["pathe-dakar-nuit"], photos["pathe-dakar-hall"], photos[
     grid-template-columns: 2fr 1fr;
     grid-template-rows: repeat(2, minmax(0, 1fr));
     height: clamp(260px, 40vw, 460px);
-    margin-top: calc(-1 * var(--space-xl));
+    margin-top: var(--space-xl);
     position: relative;
   }
   .gallery :global(.photo) {
@@ -213,13 +218,6 @@ const galerie = [photos["pathe-dakar-nuit"], photos["pathe-dakar-hall"], photos[
   .months {
     display: grid;
     gap: var(--space-2xl);
-  }
-  .month-title {
-    font-size: var(--step-1);
-    text-transform: capitalize;
-    padding-bottom: var(--space-xs);
-    margin-bottom: var(--space-l);
-    border-bottom: 2px solid var(--red);
   }
   .salles {
     --min: 300px;

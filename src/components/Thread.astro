@@ -11,7 +11,7 @@ const { from, class: className } = Astro.props;
 const d = from === "left" ? "M210 0C210 70 790 30 790 100" : "M790 0C790 70 210 30 210 100";
 ---
 
-<div class:list={["thread", className]} data-from={from} aria-hidden="true">
+<div class:list={["thread", className]} data-from={from} data-reveal="draw" aria-hidden="true">
   <svg viewBox="0 0 1000 100" preserveAspectRatio="none" class="curve">
     <path d={d} vector-effect="non-scaling-stroke"></path>
   </svg>
@@ -46,6 +46,32 @@ const d = from === "left" ? "M210 0C210 70 790 30 790 100" : "M790 0C790 70 210 
     stroke-width: 2;
     stroke-dasharray: 3 9;
     stroke-linecap: round;
+  }
+
+  /* Le fil se dessine quand il entre dans la fenêtre, du chapitre précédent vers le suivant */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.reveal) .thread::before,
+    :global(.reveal) .curve {
+      transition: clip-path 1.6s var(--ease) 0.1s;
+    }
+    :global(.reveal) .dot {
+      transition: scale 0.5s var(--ease);
+    }
+    :global(.reveal) .dot-end {
+      transition-delay: 1.2s;
+    }
+    :global(.reveal) .thread:not(.in)::before {
+      clip-path: inset(0 0 100% 0);
+    }
+    :global(.reveal) .thread:not(.in) .curve {
+      clip-path: inset(0 100% 0 0);
+    }
+    :global(.reveal) .thread[data-from="right"]:not(.in) .curve {
+      clip-path: inset(0 0 0 100%);
+    }
+    :global(.reveal) .thread:not(.in) .dot {
+      scale: 0;
+    }
   }
 
   @media (min-width: 900px) {

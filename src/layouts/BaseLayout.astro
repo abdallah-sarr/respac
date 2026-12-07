@@ -78,12 +78,13 @@ const structured = [organization, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd :
 
     <Font cssVariable="--font-raleway" preload />
 
-    <!-- Thème choisi par le visiteur, appliqué avant le premier rendu -->
+    <!-- Thème choisi par le visiteur, appliqué avant le premier rendu ; apparitions au défilement si possible -->
     <script is:inline>
       try {
         const t = localStorage.getItem("theme");
         if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
       } catch {}
+      if ("IntersectionObserver" in window) document.documentElement.classList.add("reveal");
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(structured)} />
@@ -95,6 +96,47 @@ const structured = [organization, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd :
       <slot />
     </main>
     <Footer />
+
+    <!-- Apparitions au défilement (voir « apparition » dans global.css) et compteurs des chiffres clés -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        if (!root.classList.contains("reveal")) return;
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        // Dans une liste marquée data-stagger, chaque élément apparaît à son tour
+        for (const list of document.querySelectorAll("[data-stagger]")) {
+          for (const el of list.children) if (!el.hasAttribute("data-reveal")) el.setAttribute("data-reveal", list.dataset.stagger);
+        }
+        const nf = new Intl.NumberFormat("fr-FR");
+        const count = (el) => {
+          const target = Number(el.dataset.count);
+          if (still || !Number.isInteger(target) || target < 3) return;
+          const t0 = performance.now();
+          const tick = (t) => {
+            const p = Math.min(1, (t - t0) / 1400);
+            el.textContent = nf.format(Math.round(target * (1 - (1 - p) ** 3)));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        };
+        const io = new IntersectionObserver(
+          (entries) => {
+            let i = 0;
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target;
+              io.unobserve(el);
+              el.style.setProperty("--delay", `${Math.min(i++, 8) * 80}ms`);
+              el.classList.add("in");
+              if ("count" in el.dataset) count(el);
+              el.querySelectorAll("[data-count]").forEach(count);
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px" },
+        );
+        document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+      })();
+    </script>
   </body>
 </html>
 

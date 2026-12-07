@@ -1,80 +1,36 @@
 ---
-import { ArrowRight, Mail } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Piliers from "../components/Piliers.astro";
-import Chapter from "../components/Chapter.astro";
+import CtaBand from "../components/CtaBand.astro";
 import { site } from "../data/site";
-import { adhesionIntro, adhesionLead, contactIntro } from "../data/reseau";
+import { adhesionIntro, adhesionLead } from "../data/reseau";
 ---
 
 <BaseLayout
   title="Adhérer"
   description={`Devenir membre du ${site.name} : formations, réseautage, accompagnement et visibilité pour les entreprises sénégalaises de production audiovisuelle et cinématographique.`}
 >
-  <PageHeader eyebrow="Adhésion" title="Adhérer au RESPAC" lead={adhesionLead} />
+  <PageHeader eyebrow="Adhésion" title="Adhérer au RESPAC" lead={adhesionLead} illustration="adhesion" />
 
-  <Chapter id="pourquoi" illustration="adhesion" side="left" kicker="Adhésion" title="Pourquoi devenir membre&nbsp;?">
-    <p class="lead">{adhesionIntro}</p>
-    <div class="actions">
-      <a href="/contact?objet=adhesion" class="btn btn-primary">Je deviens membre <ArrowRight aria-hidden="true" /></a>
-    </div>
-    <Fragment slot="wide">
-      <Piliers />
-    </Fragment>
-  </Chapter>
-
-  <section class="section-tight">
+  <section class="section" aria-labelledby="pourquoi">
     <div class="container">
-      <div class="cta-band">
+      <div class="section-head">
         <div>
-          <h2>{contactIntro.title}</h2>
-          <p>{contactIntro.text.replace(" ?", "\u00a0?")}</p>
-        </div>
-        <div class="cta-actions">
-          <a href="/contact?objet=adhesion" class="btn btn-light">Je deviens membre <ArrowRight aria-hidden="true" /></a>
-          <a href={`mailto:${site.email}`} class="btn btn-ghost-light"><Mail aria-hidden="true" /> {site.email}</a>
+          <p class="eyebrow">Les quatre piliers</p>
+          <h2 id="pourquoi" class="section-title">Pourquoi devenir membre&nbsp;?</h2>
+          <p>{adhesionIntro}</p>
         </div>
       </div>
+      <Piliers />
     </div>
   </section>
-</BaseLayout>
 
-<style>
-  .cta-band {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-l);
-    padding: var(--space-2xl) var(--space-xl);
-    border-radius: var(--radius-l);
-    background:
-      radial-gradient(40rem 20rem at 100% 0%, rgb(255 255 255 / 0.16), transparent 60%),
-      linear-gradient(135deg, var(--red), var(--red-strong));
-    color: #fff;
-  }
-  .cta-band h2 {
-    font-size: var(--step-3);
-  }
-  .cta-band p {
-    margin-top: var(--space-xs);
-    opacity: 0.9;
-  }
-  .cta-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-  }
-  .btn-ghost-light {
-    --btn-fg: #fff;
-    --btn-border: rgb(255 255 255 / 0.6);
-  }
-  .btn-ghost-light:hover {
-    border-color: #fff;
-    background: rgb(255 255 255 / 0.1);
-  }
-  .cta-band :global(:focus-visible) {
-    outline-color: #fff;
-  }
-</style>
+  <CtaBand
+    id="adherer-titre"
+    actions={[
+      { href: "/contact?objet=adhesion", label: "Je deviens membre", primary: true },
+      { href: `mailto:${site.email}`, label: site.email, mail: true },
+    ]}
+  />
+</BaseLayout>

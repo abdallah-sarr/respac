@@ -1,9 +1,10 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { ExternalLink, MapPin } from "@lucide/astro";
+import { CalendarPlus, ExternalLink, MapPin } from "@lucide/astro";
 import Photo from "./Photo.astro";
 import { getPhoto } from "../data/photos";
 import { formatDate, formatRange, isoDate } from "../lib/format";
+import { googleCalendarUrl } from "../lib/ics";
 
 interface Props {
   event: CollectionEntry<"agenda">;
@@ -38,7 +39,13 @@ const jsonLd = {
 };
 ---
 
-<article class:list={["card", "event", { compact, past, visual }]}>
+<article
+  class:list={["card", "event", { compact, past, visual }]}
+  id={past ? undefined : `evt-${event.id}`}
+  data-start={past ? undefined : isoDate(start)}
+  data-end={past ? undefined : isoDate(end ?? start)}
+  data-cat={past ? undefined : category}
+>
   {
     visual && (
       <div class="media">
@@ -58,7 +65,10 @@ const jsonLd = {
     <span class="year">{formatDate(start, { year: "numeric" })}</span>
   </div>
   <div class="body">
-    <p class="cat"><span class="chip chip-accent">{category}</span></p>
+    <p class="cat">
+      <span class="chip chip-accent">{category}</span>
+      {!past && <span class="countdown" data-countdown hidden />}
+    </p>
     <H class="title">{title}</H>
     <p class="when">
       <time datetime={isoDate(start)}>{formatRange(start, end)}</time>
@@ -80,6 +90,21 @@ const jsonLd = {
         Source : {source.name}
       </a>
     </p>
+    {
+      !past && (
+        <details class="add-cal no-print">
+          <summary>
+            <CalendarPlus aria-hidden="true" /> Ajouter à mon agenda
+          </summary>
+          <div class="add-cal-menu">
+            <a href={googleCalendarUrl(event)} rel="noopener" target="_blank">
+              Google Agenda
+            </a>
+            <a href={`/agenda/${event.id}.ics`}>Apple, Outlook… (fichier .ics)</a>
+          </div>
+        </details>
+      )
+    }
   </div>
   {!past && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 </article>
@@ -236,6 +261,114 @@ const jsonLd = {
     align-items: center;
     gap: var(--space-xs) var(--space-l);
     margin-top: var(--space-xs);
+  }
+
+  /* Compte à rebours, calculé dans le navigateur : « Demain », « Dans 5 jours », « En cours » */
+  .cat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .countdown[data-state="live"] {
+    color: var(--accent);
+  }
+  .countdown[data-state="live"]::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: live 1.6s var(--ease) infinite;
+  }
+  .countdown[data-state="done"] {
+    color: var(--text-subtle);
+  }
+  @keyframes live {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 9px transparent;
+    }
+  }
+
+  /* Ajouter à son agenda : Google Agenda ou fichier .ics */
+  .add-cal {
+    margin-top: var(--space-xs);
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-s);
+  }
+  .add-cal summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .add-cal summary::-webkit-details-marker {
+    display: none;
+  }
+  .add-cal summary :global(svg) {
+    width: 1.15em;
+    height: 1.15em;
+    color: var(--accent);
+  }
+  .add-cal summary:hover {
+    color: var(--accent);
+  }
+  .add-cal-menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-s);
+  }
+  .add-cal-menu a {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .add-cal-menu a:hover {
+    border-color: var(--ink);
+  }
+  .add-cal[open] .add-cal-menu {
+    animation: reveal 0.35s var(--ease);
+    --ry: -6px;
+  }
+
+  /* Liens avec le calendrier de la page : cartes estompées hors sélection, carte mise en avant */
+  .event {
+    scroll-margin-top: calc(var(--header-h) + var(--space-l));
+    transition:
+      opacity 0.3s var(--ease),
+      border-color 0.2s var(--ease),
+      box-shadow 0.25s var(--ease),
+      transform 0.25s var(--ease);
+  }
+  .event.dim {
+    opacity: 0.35;
+  }
+  .event.flash {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 25%, transparent);
   }
   @media (max-width: 420px) {
     .event:not(.compact, .visual) {
