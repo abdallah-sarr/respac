@@ -3,6 +3,7 @@ import { ArrowRight, Mail } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Piliers from "../components/Piliers.astro";
+import Chapter from "../components/Chapter.astro";
 import { site } from "../data/site";
 import { adhesionIntro, adhesionLead, contactIntro } from "../data/reseau";
 ---
@@ -13,17 +14,15 @@ import { adhesionIntro, adhesionLead, contactIntro } from "../data/reseau";
 >
   <PageHeader eyebrow="Adhésion" title="Adhérer au RESPAC" lead={adhesionLead} />
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">Pourquoi devenir membre ?</h2>
-          <p>{adhesionIntro}</p>
-        </div>
-      </div>
-      <Piliers />
+  <Chapter id="pourquoi" illustration="adhesion" side="left" kicker="Adhésion" title="Pourquoi devenir membre&nbsp;?">
+    <p class="lead">{adhesionIntro}</p>
+    <div class="actions">
+      <a href="/contact?objet=adhesion" class="btn btn-primary">Je deviens membre <ArrowRight aria-hidden="true" /></a>
     </div>
-  </section>
+    <Fragment slot="wide">
+      <Piliers />
+    </Fragment>
+  </Chapter>
 
   <section class="section-tight">
     <div class="container">

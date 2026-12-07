@@ -1,11 +1,12 @@
 ---
 import { Image } from "astro:assets";
-import { Menu, Moon, Sun, X } from "@lucide/astro";
+import { ChevronDown, Menu, Moon, Sun, X } from "@lucide/astro";
 import logo from "../assets/brand/respac.png";
-import { mainNav, secondaryNav, site } from "../data/site";
+import { flatNav, mainNav, secondaryNav, site } from "../data/site";
 
 const path = Astro.url.pathname.replace(/\.html$/, "");
 const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+const isGroupActive = (children: { href: string }[]) => children.some((c) => isActive(c.href));
 ---
 
 <header class="site-header">
@@ -17,13 +18,35 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     <nav class="nav-desktop" aria-label="Navigation principale">
       <ul role="list">
         {
-          mainNav.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
+          mainNav.map((item, i) =>
+            item.children ? (
+              <li class="has-menu">
+                <button
+                  type="button"
+                  class:list={["menu-toggle", { current: isGroupActive(item.children) }]}
+                  aria-expanded="false"
+                  aria-controls={`sous-menu-${i}`}
+                >
+                  {item.label} <ChevronDown aria-hidden="true" />
+                </button>
+                <ul role="list" class="dropdown" id={`sous-menu-${i}`}>
+                  {item.children.map((c) => (
+                    <li>
+                      <a href={c.href} aria-current={isActive(c.href) ? "page" : undefined}>
+                        {c.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li>
+                <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
@@ -55,7 +78,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     </div>
     <ul role="list" class="sheet-main">
       {
-        mainNav.map((item) => (
+        flatNav.map((item) => (
           <li>
             <a href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>
               {item.label}
@@ -80,6 +103,32 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 </header>
 
 <script>
+  // Sous-menus de la navigation (bouton à bascule, fermeture par Échap ou clic ailleurs)
+  const toggles = [...document.querySelectorAll<HTMLButtonElement>(".menu-toggle")];
+  const closeAll = (except?: HTMLButtonElement) =>
+    toggles.forEach((t) => t !== except && t.setAttribute("aria-expanded", "false"));
+  for (const t of toggles) {
+    t.addEventListener("click", () => {
+      const open = t.getAttribute("aria-expanded") === "true";
+      closeAll(t);
+      t.setAttribute("aria-expanded", String(!open));
+    });
+    t.parentElement!.addEventListener("focusout", (e) => {
+      if (!t.parentElement!.contains(e.relatedTarget as Node)) t.setAttribute("aria-expanded", "false");
+    });
+  }
+  document.addEventListener("click", (e) => {
+    if (!(e.target as Element).closest(".has-menu")) closeAll();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = toggles.find((t) => t.getAttribute("aria-expanded") === "true");
+    if (open) {
+      closeAll();
+      open.focus();
+    }
+  });
+
   const root = document.documentElement;
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const current = () => (root.dataset.theme as "light" | "dark" | undefined) ?? (dark.matches ? "dark" : "light");
@@ -153,8 +202,69 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     white-space: nowrap;
     transition: background-color 0.2s var(--ease);
   }
-  .nav-desktop a:hover {
+  .nav-desktop a:hover,
+  .menu-toggle:hover {
     background: var(--surface-2);
+  }
+  .menu-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.6rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.2s var(--ease);
+  }
+  .menu-toggle :global(svg) {
+    width: 15px;
+    height: 15px;
+    transition: rotate 0.2s var(--ease);
+  }
+  .menu-toggle[aria-expanded="true"] :global(svg) {
+    rotate: 180deg;
+  }
+  .menu-toggle.current {
+    color: var(--accent);
+  }
+  .menu-toggle.current::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.2rem;
+    height: 3px;
+    background: currentColor;
+  }
+  .has-menu {
+    position: relative;
+  }
+  .nav-desktop .dropdown {
+    position: absolute;
+    top: calc(100% + 0.9rem);
+    left: 0;
+    display: none;
+    min-width: 250px;
+    padding: var(--space-xs) 0;
+    background: var(--bg);
+    border-top: 3px solid var(--red);
+    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6);
+  }
+  .menu-toggle[aria-expanded="true"] + .dropdown {
+    display: block;
+  }
+  .nav-desktop .dropdown a {
+    padding: 0.8rem 1.1rem;
+    letter-spacing: 0.06em;
+  }
+  .nav-desktop .dropdown a[aria-current="page"]::after {
+    display: none;
   }
   .nav-desktop a[aria-current="page"] {
     color: var(--accent);

@@ -16,26 +16,32 @@ export const presentation =
 /** Les six objectifs du réseau (ancienne page Présentation, « Nos objectifs »). */
 export const missions = [
   {
+    icon: "megaphone",
     title: "Représenter et défendre la filière",
     text: "Porte-parole des professionnels auprès des institutions publiques, privées et internationales.",
   },
   {
+    icon: "scale",
     title: "Construire un cadre légal",
     text: "Négociation des textes législatifs et réglementaires encadrant la production et la diffusion.",
   },
   {
+    icon: "lightbulb",
     title: "Soutenir l’innovation",
     text: "Accompagnement des sociétés de production et appui aux nouvelles formes de narration.",
   },
   {
+    icon: "coins",
     title: "Faciliter le financement",
     text: "Accès aux financements nationaux et internationaux, soutien aux coproductions.",
   },
   {
+    icon: "graduation",
     title: "Former et professionnaliser",
     text: "Formation continue et développement des compétences dans le secteur.",
   },
   {
+    icon: "globe",
     title: "Rayonner à l’international",
     text: "Développement de la visibilité internationale des œuvres sénégalaises.",
   },

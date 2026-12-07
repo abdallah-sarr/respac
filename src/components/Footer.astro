@@ -2,7 +2,8 @@
 import { Image } from "astro:assets";
 import { Mail, MapPin } from "@lucide/astro";
 import logo from "../assets/brand/respac.png";
-import { mainNav, secondaryNav, site } from "../data/site";
+import { flatNav, secondaryNav, site, socials } from "../data/site";
+import SocialIcon from "./SocialIcon.astro";
 import { accroche } from "../data/reseau";
 import { contentUpdatedAt, formatDate } from "../lib/format";
 
@@ -25,6 +26,27 @@ const year = new Date().getFullYear();
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </li>
       </ul>
+      <ul role="list" class="socials" aria-label="Réseaux sociaux">
+        {
+          socials.map((s) => (
+            <li>
+              {s.href ? (
+                <a href={s.href} rel="noopener" target="_blank" title={`${s.label} : ${s.handle}`}>
+                  <SocialIcon name={s.network} />
+                  <span class="visually-hidden">{s.label}</span>
+                </a>
+              ) : (
+                <span title={`${s.label} : ${s.handle}`}>
+                  <SocialIcon name={s.network} />
+                  <span class="visually-hidden">
+                    {s.label} : {s.handle}
+                  </span>
+                </span>
+              )}
+            </li>
+          ))
+        }
+      </ul>
     </div>
 
     <nav aria-label="Le site">
@@ -32,7 +54,7 @@ const year = new Date().getFullYear();
       <ul role="list">
         <li><a href="/">Accueil</a></li>
         {
-          mainNav.map((item) => (
+          flatNav.map((item) => (
             <li>
               <a href={item.href}>{item.label}</a>
             </li>
@@ -110,6 +132,32 @@ const year = new Date().getFullYear();
     height: 18px;
     margin-top: 0.25em;
     color: #ff4d55;
+  }
+  .socials {
+    display: flex;
+    gap: var(--space-xs);
+    margin-top: var(--space-l);
+  }
+  .socials a,
+  .socials span[title] {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #3d3d46;
+    color: var(--text);
+    transition:
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .socials a:hover {
+    border-color: #ff4d55;
+    color: #ff4d55;
+    text-decoration: none;
+  }
+  .socials :global(svg) {
+    width: 18px;
+    height: 18px;
   }
   h2 {
     font-size: var(--step--1);

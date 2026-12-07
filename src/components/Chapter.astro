@@ -1,0 +1,128 @@
+---
+/**
+ * Chapitre illustré : une grande illustration au trait d'un côté, le texte de l'autre, en alternance.
+ * Le contenu du slot « wide » (listes, grilles) s'affiche sous l'en-tête, sur toute la largeur.
+ * Le fil rouge (Thread) relie les chapitres d'une illustration à la suivante.
+ */
+import Illustration from "./Illustration.astro";
+import type { IllustrationName } from "../data/illustrations";
+
+interface Props {
+  id: string;
+  illustration: IllustrationName;
+  /** Côté de l'illustration. */
+  side?: "left" | "right";
+  /** Numéro du chapitre (« 01 ») et intitulé court. */
+  num?: string;
+  kicker: string;
+  title: string;
+  class?: string;
+}
+const { id, illustration, side = "left", num, kicker, title, class: className } = Astro.props;
+---
+
+<section class:list={["chapter", className]} data-side={side} aria-labelledby={id}>
+  <div class="container chapter-head">
+    <div class="chapter-illu">
+      <Illustration name={illustration} />
+    </div>
+    <div class="chapter-body">
+      <p class="chapter-kicker">
+        {num && <span class="chapter-num">{num}</span>}
+        {kicker}
+      </p>
+      <h2 id={id} class="chapter-title" set:html={title} />
+      <slot />
+    </div>
+  </div>
+  {
+    Astro.slots.has("wide") && (
+      <div class="container chapter-wide">
+        <slot name="wide" />
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .chapter {
+    padding-block: var(--space-2xl) var(--space-3xl);
+  }
+  .chapter-head {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+  .chapter-illu {
+    width: min(100%, 320px);
+    margin-inline: auto;
+  }
+  .chapter-body {
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    gap: var(--space-m);
+    max-width: 60ch;
+  }
+  .chapter-body > :global(p:not(.chapter-kicker)) {
+    color: var(--text-muted);
+  }
+  .chapter-body > :global(.lead) {
+    color: var(--text);
+  }
+  .chapter-body > :global(.actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-xs);
+  }
+  .chapter-kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .chapter-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.6rem;
+    height: 2.6rem;
+    padding-inline: 0.4rem;
+    border: 2px solid var(--red);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+  .chapter-title {
+    font-size: var(--step-4);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .chapter-wide {
+    margin-top: var(--space-2xl);
+  }
+
+  @media (min-width: 900px) {
+    .chapter-head {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-3xl);
+    }
+    .chapter-illu {
+      width: 100%;
+      max-width: 460px;
+    }
+    .chapter[data-side="right"] .chapter-head {
+      grid-template-columns: 7fr 5fr;
+    }
+    .chapter[data-side="right"] .chapter-illu {
+      order: 2;
+    }
+  }
+</style>

@@ -69,7 +69,6 @@ export default defineConfig({
     "/textes-juridiques.html": "/textes-juridiques",
     "/tourner-senegal": "/tourner-au-senegal",
     "/tourner-senegal.html": "/tourner-au-senegal",
-    "/industrie-economie": "/",
-    "/industrie-economie.html": "/",
+    "/industrie-economie.html": "/industrie-economie",
   },
 });

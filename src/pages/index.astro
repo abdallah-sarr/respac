@@ -1,12 +1,17 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ExternalLink, MapPin, Scale, Tag } from "@lucide/astro";
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Coins, ExternalLink, Globe, GraduationCap, Lightbulb, MapPin, Megaphone, Scale, Tag } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FilmPoster from "../components/FilmPoster.astro";
 import Photo from "../components/Photo.astro";
-import { site } from "../data/site";
-import { accroche, adhesionIntro, contactIntro, espace, missions, piliers, presentation } from "../data/reseau";
+import Chapter from "../components/Chapter.astro";
+import Thread from "../components/Thread.astro";
+import Illustration from "../components/Illustration.astro";
+import Piliers from "../components/Piliers.astro";
+import SocialIcon from "../components/SocialIcon.astro";
+import { site, socials } from "../data/site";
+import { accroche, adhesionIntro, contactIntro, espace, missions, presentation } from "../data/reseau";
 import { getPhoto, photos } from "../data/photos";
 import { partenaires } from "../data/partenaires";
 import { displayTitle, getActualites, getAgenda, getMembres, getTextes, hasProfile, patheFilmUrl, posterFor } from "../lib/content";
@@ -14,7 +19,8 @@ import { contentUpdatedAt, formatDate, formatRange, isoDate } from "../lib/forma
 
 /*
  * Accueil. Sections dans l'ordre du cahier des charges du RESPAC : présentation, annuaire des membres
- * (logos), actualités du secteur, agenda des événements, productions, puis adhésion et contact.
+ * (logos), actualités du secteur, agenda des événements, productions, puis cadre légal, adhésion et contact.
+ * Chaque section est un chapitre illustré ; un fil rouge les relie, d'une illustration à l'autre.
  * Textes : ceux de l'institution (ancien site), sans réécriture.
  */
 
@@ -56,42 +62,48 @@ const visuel = (a: NonNullable<typeof une>) => ({
   poster: getPhoto(a.data.photo) ? undefined : posterFor(a.data.film),
 });
 const uneVisuel = une ? visuel(une) : undefined;
+
+const missionIcons = { megaphone: Megaphone, scale: Scale, lightbulb: Lightbulb, coins: Coins, graduation: GraduationCap, globe: Globe };
+
+/** Les autres pages de référence sur le secteur, à côté des textes de loi. */
+const secteur = [
+  {
+    href: "/industrie-economie",
+    illustration: "economie",
+    title: "Industrie & économie",
+    text: "Fonds de promotion, billetterie nationale, salles : l’organisation économique du secteur.",
+  },
+  {
+    href: "/tourner-au-senegal",
+    illustration: "carte",
+    title: "Tourner au Sénégal",
+    text: "Autorisation de tournage, dossier, redevance et techniciens sénégalais.",
+  },
+] as const;
 ---
 
 <BaseLayout>
-  <!-- Héros -->
+  <!-- Héros : la scène, encadrée (pas pleine largeur), avec le monument à Ousmane Sembène -->
   <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-text">
-        <p class="eyebrow">{site.name} · Sénégal</p>
-        <h1>{accroche}</h1>
-        <p class="lead">{site.fullName}.</p>
-        <div class="cta">
-          <a href="/adherer" class="btn btn-primary">Adhérer <ArrowRight aria-hidden="true" /></a>
-          <a href="/le-respac" class="btn">En savoir plus</a>
-        </div>
-        <ul role="list" class="stats">
-          {
-            stats.map((s) => (
-              <li>
-                <a href={s.href}>
-                  <strong>{s.value}</strong>
-                  <span>{s.label}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="hero-visual">
+    <div class="container">
+      <div class="stage">
         <Photo
-          photo={photos["pathe-dakar-nuit"]}
-          class="hero-photo"
-          sizes="(min-width: 900px) 42vw, 100vw"
+          photo={photos["monument-sembene"]}
+          class="stage-photo"
+          sizes="(min-width: 900px) 760px, 100vw"
+          widths={[640, 960, 1280, 1600]}
           loading="eager"
           creditAt="top"
         />
+        <div class="stage-text">
+          <p class="eyebrow">{site.name} · Sénégal</p>
+          <h1>{accroche}</h1>
+          <p class="stage-lead">{site.fullName}.</p>
+          <div class="cta">
+            <a href="/adherer" class="btn btn-primary">Adhérer <ArrowRight aria-hidden="true" /></a>
+            <a href="/le-respac" class="btn btn-ghost-light">En savoir plus</a>
+          </div>
+        </div>
         {
           next && (
             <a href="/agenda" class="ticket">
@@ -106,112 +118,102 @@ const uneVisuel = une ? visuel(une) : undefined;
             </a>
           )
         }
-        {
-          enVedette && vedettePoster && (
-            <a href={patheFilmUrl(enVedette.data.slug)} class="poster-float" rel="noopener" target="_blank">
-              <Image src={vedettePoster} alt={`Affiche de ${displayTitle(enVedette.data.title)}`} widths={[240, 360]} sizes="150px" loading="eager" />
-              <span>Le {formatDate(enVedette.data.date!, { day: "numeric", month: "long" })} au Pathé</span>
-            </a>
-          )
-        }
       </div>
+      <ul role="list" class="stats">
+        {
+          stats.map((s) => (
+            <li>
+              <a href={s.href}>
+                <strong>{s.value}</strong>
+                <span>{s.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
-  <!-- Présentation du RESPAC -->
-  <section class="section section-alt" aria-labelledby="mission-titre">
-    <div class="container mission">
-      <div class="mission-intro">
-        <p class="eyebrow">Présentation du {site.name}</p>
-        <h2 id="mission-titre" class="section-title">{espace.title}</h2>
-        <p class="lead">{espace.text}</p>
-        <p class="muted">{presentation}</p>
-        <div class="mission-links">
-          <a href="/le-respac" class="btn btn-ink btn-small">En savoir plus</a>
-        </div>
-      </div>
-      <div>
-        <h3 class="title-chevrons col-title">Nos objectifs</h3>
-        <ol role="list" class="priorities">
-          {
-            missions.map((m) => (
+  <!-- 01 · Présentation du RESPAC -->
+  <Chapter id="mission-titre" illustration="reseau" side="left" num="01" kicker={`Présentation du ${site.name}`} title={espace.title}>
+    <p class="lead">{espace.text}</p>
+    <p>{presentation}</p>
+    <div class="actions">
+      <a href="/le-respac" class="btn btn-ink btn-small">En savoir plus</a>
+    </div>
+    <Fragment slot="wide">
+      <h3 class="title-chevrons wide-title">Nos objectifs</h3>
+      <ul role="list" class="objectifs">
+        {
+          missions.map((m) => {
+            const Icon = missionIcons[m.icon];
+            return (
               <li>
+                <Icon aria-hidden="true" />
                 <h4>{m.title}</h4>
                 <p>{m.text}</p>
               </li>
-            ))
-          }
-        </ol>
-      </div>
-    </div>
-  </section>
+            );
+          })
+        }
+      </ul>
+    </Fragment>
+  </Chapter>
 
-  <!-- Annuaire -->
-  <section class="section" aria-labelledby="annuaire-titre">
-    <div class="container split">
-      <div class="split-col">
-        <p class="eyebrow">Annuaire des membres</p>
-        <h2 id="annuaire-titre" class="section-title">Nos membres</h2>
-        <p class="split-lead">{membres.length} entreprises membres.</p>
-        <ul role="list" class="arrow-list">
-          {
-            activites.map((a) => (
-              <li>
-                <a href={`/membres?activite=${encodeURIComponent(a.name)}`}>
-                  <span>{a.name}</span>
-                  <span class="count">{a.count}</span>
-                  <ArrowRight aria-hidden="true" />
-                </a>
-              </li>
-            ))
-          }
+  <Thread from="left" />
+
+  <!-- 02 · Annuaire des membres -->
+  <Chapter id="annuaire-titre" illustration="camera" side="right" num="02" kicker="Annuaire des membres" title="Nos membres">
+    <p class="lead">{membres.length} entreprises membres.</p>
+    <ul role="list" class="arrow-list">
+      {
+        activites.map((a) => (
           <li>
-            <a href="/membres">
-              <span>Tous les membres</span>
-              <span class="count">{membres.length}</span>
+            <a href={`/membres?activite=${encodeURIComponent(a.name)}`}>
+              <span>{a.name}</span>
+              <span class="count">{a.count}</span>
               <ArrowRight aria-hidden="true" />
             </a>
           </li>
-        </ul>
-        <a href="/membres" class="btn btn-ink btn-small mt-l">Voir tous les membres</a>
-      </div>
-
-      <div class="split-col">
-        <h3 class="title-chevrons col-title">Liste des entreprises</h3>
-        <ul role="list" class="logo-wall">
-          {
-            withLogo.map((m) => (
-              <li>
-                <a href={hasProfile(m) ? `/membres/${m.id}` : "/membres"} title={m.data.name}>
-                  <Image src={m.data.logo!} alt={m.data.name} width={220} height={110} fit="contain" densities={[1, 2]} />
-                </a>
-              </li>
-            ))
-          }
-          <li class="more">
-            <a href="/membres">
-              <strong>+{membres.length - withLogo.length}</strong>
-              <span>autres membres</span>
-            </a>
-          </li>
-        </ul>
-      </div>
+        ))
+      }
+    </ul>
+    <div class="actions">
+      <a href="/membres" class="btn btn-ink btn-small">Voir tous les membres</a>
     </div>
-  </section>
+    <Fragment slot="wide">
+      <h3 class="title-chevrons wide-title">Liste des entreprises</h3>
+      <ul role="list" class="logo-wall">
+        {
+          withLogo.map((m) => (
+            <li>
+              <a href={hasProfile(m) ? `/membres/${m.id}` : "/membres"} title={m.data.name}>
+                <Image src={m.data.logo!} alt={m.data.name} width={220} height={110} fit="contain" densities={[1, 2]} />
+              </a>
+            </li>
+          ))
+        }
+        <li class="more">
+          <a href="/membres">
+            <strong>+{membres.length - withLogo.length}</strong>
+            <span>autres membres</span>
+          </a>
+        </li>
+      </ul>
+    </Fragment>
+  </Chapter>
 
-  <!-- À la une -->
+  <Thread from="right" />
+
+  <!-- 03 · Actualité du secteur -->
   {
     une && uneVisuel && (
-      <section class="section section-alt" aria-labelledby="une-titre">
-        <div class="container">
-          <div class="section-head">
-            <div>
-              <p class="eyebrow">Actualités</p>
-              <h2 id="une-titre" class="section-title">Actualité du secteur</h2>
-            </div>
-            <a href="/actualites" class="btn btn-ink btn-small">Toutes les actualités</a>
-          </div>
-
+      <Chapter id="une-titre" illustration="journal" side="left" num="03" kicker="Actualités" title="Actualité du secteur">
+        <p class="lead">Les nouvelles du cinéma et de l’audiovisuel sénégalais, chacune avec sa source.</p>
+        <div class="actions">
+          <a href="/actualites" class="btn btn-ink btn-small">Toutes les actualités</a>
+        </div>
+        <Fragment slot="wide">
           <article class="une">
             <div class="une-media">
               {uneVisuel.photo && (
@@ -235,40 +237,44 @@ const uneVisuel = une ? visuel(une) : undefined;
           </article>
 
           <ul role="list" class="breves">
-            {
-              breves.map((a) => {
-                const v = visuel(a);
-                return (
-                  <li>
-                    <article class="breve">
-                      <div class="breve-thumb" aria-hidden="true">
-                        {v.photo && <Photo photo={v.photo} sizes="120px" widths={[240]} decorative />}
-                        {v.poster && <Image src={v.poster} alt="" widths={[240]} sizes="120px" />}
-                        {!v.photo && !v.poster && <span class="thumb-flag" />}
-                      </div>
-                      <div>
-                        <h3>
-                          <a href={`/actualites/${a.id}`} class="stretched">
-                            {a.data.title}
-                          </a>
-                        </h3>
-                        <time datetime={isoDate(a.data.date)}>{formatDate(a.data.date)}</time>
-                      </div>
-                    </article>
-                  </li>
-                );
-              })
-            }
+            {breves.map((a) => {
+              const v = visuel(a);
+              return (
+                <li>
+                  <article class="breve">
+                    <div class="breve-thumb" aria-hidden="true">
+                      {v.photo && <Photo photo={v.photo} sizes="120px" widths={[240]} decorative />}
+                      {v.poster && <Image src={v.poster} alt="" widths={[240]} sizes="120px" />}
+                      {!v.photo && !v.poster && <span class="thumb-flag" />}
+                    </div>
+                    <div>
+                      <h3>
+                        <a href={`/actualites/${a.id}`} class="stretched">
+                          {a.data.title}
+                        </a>
+                      </h3>
+                      <time datetime={isoDate(a.data.date)}>{formatDate(a.data.date)}</time>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
           </ul>
-        </div>
-      </section>
+        </Fragment>
+      </Chapter>
     )
   }
 
-  <!-- Festivals et marchés -->
-  <section class="section" aria-labelledby="festivals-titre">
-    <div class="container">
-      <h2 id="festivals-titre" class="title-chevrons center-title">Agenda des événements</h2>
+  <Thread from="left" />
+
+  <!-- 04 · Agenda des événements -->
+  <Chapter id="festivals-titre" illustration="agenda" side="right" num="04" kicker="Agenda" title="Agenda des événements">
+    <p class="lead">Festivals, marchés du film et rendez-vous professionnels, au Sénégal et à l’international.</p>
+    <p>{upcoming.length} rendez-vous à venir.</p>
+    <div class="actions">
+      <a href="/agenda" class="btn btn-ink btn-small">Tout l’agenda</a>
+    </div>
+    <Fragment slot="wide">
       <ul role="list" class="events">
         {
           rendezVous.map((e) => {
@@ -306,26 +312,18 @@ const uneVisuel = une ? visuel(une) : undefined;
           })
         }
       </ul>
-      <p class="center-cta">
-        <a href="/agenda" class="btn btn-ink">Tout l’agenda</a>
-      </p>
+    </Fragment>
+  </Chapter>
+
+  <Thread from="right" class="thread-into-dark" />
+
+  <!-- 05 · Sorties de films (salle obscure) -->
+  <Chapter id="sorties-titre" illustration="projecteur" side="left" num="05" kicker="Au Pathé Dakar" title="Sorties de films" class="cinema">
+    <p class="lead">Les films à l’affiche et les prochaines sorties, relevés le {formatDate(contentUpdatedAt)} sur pathe.sn.</p>
+    <div class="actions">
+      <a href="/cinema" class="btn btn-light btn-small">Programme et salles</a>
     </div>
-  </section>
-
-  <!-- Sorties de films -->
-  <section class="section cinema" aria-labelledby="sorties-titre">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Au Pathé Dakar</p>
-          <h2 id="sorties-titre" class="section-title">Sorties de films</h2>
-          <p>
-            Les films à l’affiche et les prochaines sorties, relevés le {formatDate(contentUpdatedAt)} sur pathe.sn.
-          </p>
-        </div>
-        <a href="/cinema" class="btn btn-light btn-small">Programme et salles</a>
-      </div>
-
+    <Fragment slot="wide">
       {
         enVedette && vedettePoster && (
           <article class="spotlight">
@@ -379,16 +377,19 @@ const uneVisuel = une ? visuel(une) : undefined;
         ))
       }
       <p class="posters-credit">Affiches : Pathé Dakar et distributeurs des films.</p>
-    </div>
-  </section>
+    </Fragment>
+  </Chapter>
 
-  <!-- Cadre légal + adhésion -->
-  <section class="duo" aria-label="Cadre légal et adhésion">
-    <div class="container duo-grid">
-      <div class="duo-col" aria-labelledby="textes-titre">
-        <p class="eyebrow">Cadre légal</p>
-        <h2 id="textes-titre" class="section-title">Textes juridiques</h2>
-        <p class="split-lead">La loi de 2002 et ses cinq décrets d’application, en texte intégral et article par article.</p>
+  <Thread from="left" class="thread-from-dark" />
+
+  <!-- 06 · Cadre légal et pages du secteur -->
+  <Chapter id="textes-titre" illustration="balance" side="right" num="06" kicker="Cadre légal" title="Textes juridiques">
+    <p class="lead">La loi de 2002 et ses cinq décrets d’application, en texte intégral et article par article.</p>
+    <div class="actions">
+      <a href="/textes-juridiques" class="btn btn-ink btn-small">Tous les textes</a>
+    </div>
+    <Fragment slot="wide">
+      <div class="legal">
         <ol role="list" class="laws">
           {
             textes.map((t) => (
@@ -404,35 +405,44 @@ const uneVisuel = une ? visuel(une) : undefined;
             ))
           }
         </ol>
-        <a href="/textes-juridiques" class="btn btn-ink btn-small mt-l">Tous les textes</a>
-      </div>
-
-      <div class="duo-col adhesion" aria-labelledby="adhesion-titre">
-        <p class="eyebrow">Adhésion</p>
-        <h2 id="adhesion-titre" class="section-title">Pourquoi devenir membre&nbsp;?</h2>
-        <p class="split-lead">{adhesionIntro}</p>
-        <ul role="list" class="avantages">
+        <ul role="list" class="secteur">
           {
-            piliers.map((p) => (
+            secteur.map((s) => (
               <li>
-                <strong>{p.title}</strong>
-                <span>{p.items.join(" · ")}</span>
+                <a href={s.href} class="secteur-card">
+                  <Illustration name={s.illustration} class="secteur-illu" />
+                  <span class="secteur-text">
+                    <strong>{s.title}</strong>
+                    <span>{s.text}</span>
+                  </span>
+                  <ArrowRight aria-hidden="true" class="secteur-arrow" />
+                </a>
               </li>
             ))
           }
         </ul>
-        <div class="adhesion-cta">
-          <a href="/adherer" class="btn btn-primary">Je deviens membre <ArrowRight aria-hidden="true" /></a>
-          <a href="/contact?objet=adhesion" class="btn btn-outline-inv">Contactez-nous</a>
-        </div>
       </div>
+    </Fragment>
+  </Chapter>
+
+  <Thread from="right" />
+
+  <!-- 07 · Adhésion -->
+  <Chapter id="adhesion-titre" illustration="adhesion" side="left" num="07" kicker="Adhésion" title="Pourquoi devenir membre&nbsp;?">
+    <p class="lead">{adhesionIntro}</p>
+    <div class="actions">
+      <a href="/adherer" class="btn btn-primary">Je deviens membre <ArrowRight aria-hidden="true" /></a>
+      <a href="/contact?objet=adhesion" class="btn">Contactez-nous</a>
     </div>
-  </section>
+    <Fragment slot="wide">
+      <Piliers />
+    </Fragment>
+  </Chapter>
 
   <!-- Partenaires -->
-  <section class="section section-alt" aria-labelledby="partenaires-titre">
+  <section class="section partners-section" aria-labelledby="partenaires-titre">
     <div class="container">
-      <h2 id="partenaires-titre" class="title-chevrons center-title">Partenaires</h2>
+      <h2 id="partenaires-titre" class="title-chevrons partners-title">Partenaires</h2>
       <ul role="list" class="partners">
         {
           partenaires.map((p) => (
@@ -477,20 +487,41 @@ const uneVisuel = une ? visuel(une) : undefined;
     </div>
   </section>
 
-  <!-- Appel au contact -->
-  <section class="cta-band">
+  <!-- Contact et réseaux sociaux -->
+  <section class="cta-band" aria-labelledby="contact-titre">
     <div class="container cta-inner">
-      <div>
-        <h2>{contactIntro.title}</h2>
-        <p>{contactIntro.text.replace(" ?", "\u00a0?")}</p>
-      </div>
-      <div class="cta-actions">
-        <a href="/contact" class="btn btn-primary">Formulaire de contact <ArrowRight aria-hidden="true" /></a>
-        <a href={`mailto:${site.email}`} class="btn btn-ghost-light">{site.email}</a>
+      <Illustration name="contact" class="cta-illu" />
+      <div class="cta-text">
+        <h2 id="contact-titre">{contactIntro.title}</h2>
+        <p>{contactIntro.text.replace(" ?", " ?")}</p>
+        <div class="cta-actions">
+          <a href="/contact" class="btn btn-primary">Formulaire de contact <ArrowRight aria-hidden="true" /></a>
+          <a href={`mailto:${site.email}`} class="btn btn-ghost-light">{site.email}</a>
+        </div>
+        <h3 class="follow-title">Suivez le {site.name}</h3>
+        <ul role="list" class="follow">
+          {
+            socials.map((s) => {
+              const El = s.href ? "a" : "span";
+              return (
+                <li>
+                  <El class="follow-item" {...(s.href ? { href: s.href, rel: "noopener", target: "_blank" } : {})}>
+                    <SocialIcon name={s.network} />
+                    <span>
+                      <strong>{s.label}</strong>
+                      <span>{s.handle}</span>
+                    </span>
+                  </El>
+                </li>
+              );
+            })
+          }
+        </ul>
       </div>
     </div>
   </section>
 </BaseLayout>
+
 
 <script>
   // Carrousels d'affiches : flèches et compteur de pages « 1 / 4 »
@@ -540,15 +571,6 @@ const uneVisuel = une ? visuel(une) : undefined;
     height: 100%;
     background: linear-gradient(135deg, var(--flag-green) 0 33.3%, var(--flag-yellow) 0 66.6%, var(--flag-red) 0);
   }
-  .center-title {
-    font-size: var(--step-3);
-    margin-bottom: var(--space-2xl);
-  }
-  .center-cta {
-    display: flex;
-    justify-content: center;
-    margin-top: var(--space-2xl);
-  }
   .split-lead {
     margin-top: var(--space-s);
     color: var(--text-muted);
@@ -562,142 +584,6 @@ const uneVisuel = une ? visuel(une) : undefined;
   .btn-ghost-light:hover {
     border-color: #fff;
     background: rgb(255 255 255 / 0.1);
-  }
-
-  /* ---------- Héros ---------- */
-  .hero {
-    padding-block: var(--space-2xl) var(--space-3xl);
-    border-bottom: var(--rule);
-  }
-  .hero-grid {
-    display: grid;
-    gap: var(--space-2xl);
-    align-items: center;
-  }
-  .hero h1 {
-    font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4.4rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    max-width: 16ch;
-  }
-  .accent {
-    color: var(--accent);
-  }
-  .hero .lead {
-    max-width: 52ch;
-    margin-top: var(--space-l);
-  }
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    margin-top: var(--space-xl);
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-m);
-    margin-top: var(--space-2xl);
-    max-width: 560px;
-  }
-  .stats a {
-    display: flex;
-    flex-direction: column;
-    padding-top: var(--space-s);
-    border-top: var(--rule);
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.2s var(--ease);
-  }
-  .stats a:hover {
-    border-color: var(--red);
-  }
-  .stats strong {
-    font-size: var(--step-5);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.04em;
-  }
-  .stats span {
-    margin-top: 0.35rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    line-height: 1.3;
-  }
-  .hero-visual {
-    position: relative;
-    padding-bottom: var(--space-xl);
-  }
-  .hero-visual :global(.hero-photo) {
-    aspect-ratio: 4 / 3;
-  }
-  .ticket {
-    position: absolute;
-    left: calc(-1 * var(--space-m));
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    max-width: min(78%, 360px);
-    padding: var(--space-m) var(--space-l);
-    background: var(--ink);
-    color: var(--on-ink);
-    text-decoration: none;
-    border-left: 6px solid var(--red);
-    transition: transform 0.25s var(--ease);
-  }
-  .ticket:hover {
-    transform: translateY(-3px);
-  }
-  .ticket-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--red);
-  }
-  .ticket-label :global(svg) {
-    width: 1.1em;
-    height: 1.1em;
-  }
-  .ticket-title {
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  .ticket-meta {
-    font-size: var(--step--1);
-    opacity: 0.75;
-  }
-  .poster-float {
-    position: absolute;
-    right: var(--space-m);
-    bottom: calc(-1 * var(--space-s));
-    display: grid;
-    gap: 0.4rem;
-    width: 130px;
-    color: var(--text);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    text-align: center;
-    text-decoration: none;
-    transform: rotate(3deg);
-    transition: transform 0.3s var(--ease);
-  }
-  .poster-float :global(img) {
-    border: 4px solid #fff;
-    box-shadow: var(--shadow-l);
-  }
-  .poster-float:hover {
-    transform: rotate(0) translateY(-4px);
   }
 
   /* ---------- À la une ---------- */
@@ -824,68 +710,6 @@ const uneVisuel = une ? visuel(une) : undefined;
     text-transform: uppercase;
     color: var(--text-subtle);
   }
-
-  /* ---------- Mission ---------- */
-  .mission {
-    display: grid;
-    gap: var(--space-2xl);
-  }
-  .mission-intro {
-    display: grid;
-    align-content: start;
-    gap: var(--space-m);
-  }
-  .mission-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-m) var(--space-l);
-    margin-top: var(--space-s);
-  }
-  .priorities {
-    display: grid;
-    gap: var(--space-xl) var(--space-2xl);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    align-content: start;
-  }
-  .priorities li {
-    display: grid;
-    gap: var(--space-xs);
-  }
-  .priorities h4 {
-    display: flex;
-    align-items: center;
-    gap: 0.7em;
-    font-size: var(--step-1);
-    font-weight: 700;
-  }
-  .priorities h4::before {
-    content: "";
-    flex: none;
-    width: 1.4em;
-    height: 0.45em;
-    background: var(--red);
-    transform: skewX(-24deg);
-  }
-  .priorities p {
-    color: var(--text-muted);
-  }
-
-  /* ---------- Colonnes séparées par un filet ---------- */
-  .split {
-    display: grid;
-    gap: var(--space-2xl);
-  }
-  .split-col {
-    display: grid;
-    align-content: start;
-    justify-items: start;
-  }
-  .col-title {
-    justify-self: stretch;
-    font-size: var(--step-2);
-    margin-bottom: var(--space-xl);
-  }
   .arrow-list {
     justify-self: stretch;
     margin-top: var(--space-xl);
@@ -972,24 +796,7 @@ const uneVisuel = une ? visuel(une) : undefined;
   }
 
   /* ---------- Sorties de films (salle obscure) ---------- */
-  .cinema {
-    --text: #f3f2f0;
-    --text-muted: #a9a6a1;
-    --text-subtle: #85827d;
-    --accent: #ff4d55;
-    --border: #2c2c33;
-    --border-strong: #3d3d46;
-    --ink: #f3f2f0;
-    --on-ink: #0b0b0d;
-    --shadow-l: 0 30px 60px -20px rgb(0 0 0 / 0.8);
-    background: #0b0b0d;
-    color: var(--text);
-    border-block: 1px solid #2c2c33;
-  }
-  .cinema .section-head p {
-    color: var(--text-muted);
-  }
-  .cinema :global(:focus-visible) {
+  :global(.chapter.cinema :focus-visible) {
     outline-color: #8ab4ff;
   }
   .spotlight {
@@ -1173,21 +980,6 @@ const uneVisuel = une ? visuel(une) : undefined;
     transform: translateX(4px);
     color: var(--accent);
   }
-
-  /* ---------- Cadre légal + adhésion ---------- */
-  .duo {
-    border-top: var(--rule);
-    overflow: hidden;
-  }
-  .duo-grid {
-    display: grid;
-  }
-  .duo-col {
-    display: grid;
-    align-content: start;
-    justify-items: start;
-    padding-block: var(--space-3xl);
-  }
   .laws {
     justify-self: stretch;
     margin-top: var(--space-xl);
@@ -1233,59 +1025,6 @@ const uneVisuel = une ? visuel(une) : undefined;
   .law-title {
     font-weight: 700;
     line-height: 1.35;
-  }
-  /* Panneau encre : noir en thème clair, clair en thème sombre */
-  .adhesion {
-    --text: var(--on-ink);
-    --text-muted: color-mix(in srgb, var(--on-ink) 72%, transparent);
-    position: relative;
-    color: var(--text);
-    isolation: isolate;
-  }
-  .adhesion::before {
-    content: "";
-    position: absolute;
-    inset: 0 calc(-1 * var(--gutter));
-    z-index: -1;
-    background: var(--ink);
-  }
-  .adhesion .eyebrow {
-    color: var(--text);
-  }
-  .avantages {
-    display: grid;
-    gap: var(--space-m);
-    margin-top: var(--space-xl);
-  }
-  .avantages li {
-    padding-left: var(--space-m);
-    border-left: 4px solid var(--red);
-  }
-  .avantages strong {
-    display: block;
-    line-height: 1.3;
-  }
-  .avantages span {
-    display: block;
-    margin-top: 0.15rem;
-    font-size: var(--step--1);
-    color: var(--text-muted);
-  }
-  .adhesion-cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    margin-top: var(--space-xl);
-  }
-  .btn-outline-inv {
-    --btn-fg: var(--on-ink);
-    --btn-border: color-mix(in srgb, var(--on-ink) 55%, transparent);
-  }
-  .btn-outline-inv:hover {
-    border-color: var(--on-ink);
-  }
-  .adhesion :global(:focus-visible) {
-    outline-color: var(--red);
   }
 
   /* ---------- Partenaires ---------- */
@@ -1353,73 +1092,411 @@ const uneVisuel = une ? visuel(une) : undefined;
     font-size: var(--step--1);
   }
 
-  /* ---------- Bandeau contact ---------- */
-  .cta-band {
-    padding-block: var(--space-2xl);
+
+  /* ---------- Héros : la scène ---------- */
+  .hero {
+    padding-block: var(--space-l) var(--space-xl);
+  }
+  .stage {
+    --text: #f3f2f0;
+    --text-muted: #b9b5af;
+    position: relative;
+    display: grid;
     background: #0b0b0d;
-    color: #fff;
+    color: var(--text);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  :global(:root[data-theme="dark"]) .stage {
+    outline: 1px solid #2c2c33;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .stage {
+      outline: 1px solid #2c2c33;
+    }
+  }
+  .stage :global(.stage-photo) {
+    aspect-ratio: 4 / 3;
+  }
+  .stage :global(.stage-photo img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 47% 30%;
+  }
+  .stage-text {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+    padding: var(--space-xl) var(--space-l) var(--space-2xl);
+  }
+  .stage .eyebrow {
+    color: var(--text);
+  }
+  .stage h1 {
+    font-size: clamp(2.1rem, 1.3rem + 2.8vw, 3.7rem);
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    max-width: 17ch;
+    text-wrap: balance;
+  }
+  .stage-lead {
+    max-width: 44ch;
+    color: var(--text-muted);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-top: var(--space-s);
+  }
+  .stage :global(:focus-visible) {
+    outline-color: #8ab4ff;
+  }
+  .ticket {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin: 0 var(--space-l) var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    background: #fff;
+    color: #111;
+    text-decoration: none;
+    border-left: 6px solid var(--red);
+    transition: transform 0.25s var(--ease);
+  }
+  .ticket:hover {
+    transform: translateY(-3px);
+  }
+  .ticket-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #c4060e;
+  }
+  .ticket-label :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+  }
+  .ticket-title {
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .ticket-meta {
+    font-size: var(--step--1);
+    color: #5d5955;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+  }
+  .stats a {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--space-s);
+    border-top: var(--rule);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s var(--ease);
+  }
+  .stats a:hover {
+    border-color: var(--red);
+  }
+  .stats strong {
+    font-size: var(--step-4);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .stats span {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  /* ---------- Contenus larges des chapitres ---------- */
+  .wide-title {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-xl);
+  }
+  .objectifs {
+    display: grid;
+    gap: var(--space-2xl) var(--space-xl);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+  .objectifs li {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--border-strong);
+  }
+  .objectifs :global(svg) {
+    width: 30px;
+    height: 30px;
+    margin-bottom: var(--space-xs);
+    color: var(--accent);
+    stroke-width: 1.75;
+  }
+  .objectifs h4 {
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .objectifs p {
+    color: var(--text-muted);
+  }
+  .arrow-list {
+    justify-self: stretch;
+    margin-top: var(--space-xs);
+    border-top: var(--rule);
+  }
+  .une {
+    margin-bottom: var(--space-s);
+  }
+
+  /* Cadre légal : les textes, et les deux autres pages du secteur */
+  .legal {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+  .laws {
+    margin-top: 0;
+  }
+  .secteur {
+    display: grid;
+    gap: var(--space-m);
+    align-content: start;
+  }
+  .secteur-card {
+    display: grid;
+    grid-template-columns: 150px 1fr auto;
+    gap: var(--space-m);
+    align-items: center;
+    padding: var(--space-s) var(--space-m) var(--space-s) var(--space-s);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-raised);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      border-color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+  .secteur-card:hover {
+    border-color: var(--red);
+    transform: translateY(-2px);
+  }
+  .secteur-text {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .secteur-text strong {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .secteur-text span {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .secteur-card :global(.secteur-arrow) {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.2s var(--ease);
+  }
+  .secteur-card:hover :global(.secteur-arrow) {
+    transform: translateX(4px);
+    color: var(--accent);
+  }
+
+  /* Le chapitre des sorties est une salle obscure */
+  :global(.chapter.cinema) {
+    --text: #f3f2f0;
+    --text-muted: #a9a6a1;
+    --text-subtle: #85827d;
+    --accent: #ff4d55;
+    --border: #2c2c33;
+    --border-strong: #3d3d46;
+    --ink: #f3f2f0;
+    --on-ink: #0b0b0d;
+    --rule: 3px solid #f3f2f0;
+    --illu-bg: #18181c;
+    --illu-paper: #222228;
+    --shadow-l: 0 30px 60px -20px rgb(0 0 0 / 0.8);
+    padding-top: var(--space-3xl);
+    background: #0b0b0d;
+    color: var(--text);
+  }
+
+  :global(.chapter.cinema .illu .beam) {
+    fill-opacity: 0.16;
+  }
+  .partners-section {
+    border-top: var(--rule);
+  }
+  .partners-title {
+    font-size: var(--step-3);
+    margin-bottom: var(--space-2xl);
+  }
+
+  /* ---------- Contact et réseaux sociaux ---------- */
+  .cta-band {
+    --illu-bg: #18181c;
+    --illu-paper: #222228;
+    padding-block: var(--space-3xl);
+    background: #0b0b0d;
+    color: #f3f2f0;
     border-top: 6px solid var(--red);
   }
   .cta-inner {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-l);
+  }
+  .cta-band :global(.cta-illu) {
+    width: min(100%, 320px);
+    margin-inline: auto;
+  }
+  .cta-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--space-s);
   }
   .cta-band h2 {
-    font-size: var(--step-3);
+    font-size: var(--step-4);
     font-weight: 700;
-    max-width: 22ch;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
   }
   .cta-band p {
-    margin-top: var(--space-xs);
-    opacity: 0.75;
+    max-width: 46ch;
+    color: #b9b5af;
+    font-size: var(--step-1);
+    line-height: 1.45;
   }
   .cta-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s);
+    margin-top: var(--space-s);
+  }
+  .follow-title {
+    margin-top: var(--space-xl);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #b9b5af;
+  }
+  .follow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: var(--space-s);
+    justify-self: stretch;
+    max-width: 560px;
+  }
+  .follow-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    border: 1px solid #3d3d46;
+    color: #f3f2f0;
+    text-decoration: none;
+  }
+  a.follow-item:hover {
+    border-color: #ff4d55;
+  }
+  .follow-item :global(svg) {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    color: #ff4d55;
+  }
+  .follow-item > span {
+    display: grid;
+    line-height: 1.3;
+  }
+  .follow-item strong {
+    font-size: var(--step--1);
+  }
+  .follow-item span span {
+    font-size: var(--step--1);
+    color: #b9b5af;
   }
   .cta-band :global(:focus-visible) {
     outline-color: #fff;
   }
 
   @media (min-width: 900px) {
-    .hero-grid {
+    .stage {
+      grid-template-columns: 1fr 1fr;
+      min-height: clamp(520px, 64vh, 640px);
+    }
+    .stage :global(.stage-photo) {
+      position: absolute;
+      inset: 0 0 0 34%;
+      aspect-ratio: auto;
+    }
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(90deg, #0b0b0d 34%, rgb(11 11 13 / 0.75) 46%, rgb(11 11 13 / 0) 70%);
+      pointer-events: none;
+    }
+    .stage {
       grid-template-columns: 1.15fr 1fr;
+    }
+    .stage-text {
+      align-self: center;
+      padding: var(--space-3xl) var(--space-2xl);
+    }
+    .ticket {
+      position: absolute;
+      right: var(--space-xl);
+      bottom: var(--space-xl);
+      max-width: 340px;
+      margin: 0;
+    }
+    .stats {
+      max-width: 50%;
     }
     .une {
       grid-template-columns: 1.5fr 1fr;
       gap: var(--space-2xl);
     }
-    .mission {
-      grid-template-columns: 1fr 1.3fr;
+    .legal {
+      grid-template-columns: 1.2fr 1fr;
       align-items: start;
     }
-    .split {
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
+    .cta-inner {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-3xl);
     }
-    .split-col:first-child {
-      padding-right: var(--space-2xl);
-    }
-    .split-col:last-child {
-      padding-left: var(--space-2xl);
-      border-left: 1px solid var(--border-strong);
-    }
-    .duo-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .duo-col:first-child {
-      padding-right: var(--space-2xl);
-    }
-    .adhesion {
-      padding-left: var(--space-2xl);
-    }
-    /* Le panneau noir déborde jusqu'au bord droit de l'écran */
-    .adhesion::before {
-      inset: 0 -50vw 0 0;
+    .cta-band :global(.cta-illu) {
+      width: 100%;
+      max-width: 420px;
     }
   }
   @media (max-width: 600px) {
@@ -1431,14 +1508,11 @@ const uneVisuel = une ? visuel(une) : undefined;
     .spotlight h3 {
       font-size: var(--step-3);
     }
-    .ticket {
-      left: var(--space-s);
-      max-width: calc(100% - 96px - 2 * var(--space-m) - var(--space-s));
-      padding: var(--space-s) var(--space-m);
+    .stats strong {
+      font-size: var(--step-3);
     }
-    .poster-float {
-      right: var(--space-s);
-      width: 96px;
+    .secteur-card {
+      grid-template-columns: 84px 1fr auto;
     }
     .partner-logo {
       aspect-ratio: 3 / 1;

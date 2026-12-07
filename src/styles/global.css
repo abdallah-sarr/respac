@@ -36,6 +36,9 @@
   --ink: light-dark(#111111, #f3f2f0);
   --on-ink: light-dark(#ffffff, #111111);
   --rule: 3px solid var(--ink);
+  /* Illustrations au trait : fond doux et « papier » des objets dessinés */
+  --illu-bg: light-dark(#f3eee8, #1b1b20);
+  --illu-paper: light-dark(#ffffff, #24242b);
 
   --font-sans: var(--font-raleway), system-ui, sans-serif;
 
@@ -219,6 +222,57 @@
 
 /* ------------------------------------------------------------ components */
 @layer components {
+  /* ---------- Illustrations au trait ---------- */
+  .illu {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .illu .bg {
+    fill: var(--illu-bg);
+    stroke: none;
+  }
+  .illu .p {
+    fill: var(--illu-paper);
+  }
+  .illu .r {
+    stroke: var(--red);
+  }
+  .illu .rf {
+    fill: var(--red);
+    stroke: none;
+  }
+  .illu .gf {
+    fill: var(--flag-green);
+    stroke: none;
+  }
+  .illu .g {
+    stroke: var(--flag-green);
+  }
+  .illu .yf {
+    fill: var(--flag-yellow);
+  }
+  .illu .dots {
+    fill: currentColor;
+    stroke: none;
+  }
+  .illu .beam {
+    fill: var(--flag-yellow);
+    fill-opacity: 0.28;
+    stroke: none;
+  }
+  .illu .strip {
+    stroke: var(--red);
+    stroke-width: 22;
+    stroke-linecap: butt;
+  }
+  .illu .holes {
+    stroke: var(--illu-paper);
+    stroke-width: 8;
+    stroke-linecap: butt;
+    stroke-dasharray: 6 9;
+  }
+
   .container {
     width: min(100% - 2 * var(--gutter), var(--container));
     margin-inline: auto;

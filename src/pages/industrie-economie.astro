@@ -1,0 +1,413 @@
+---
+/*
+ * Industrie & économie : l'organisation économique du secteur d'après la loi n° 2002-18 et ses décrets,
+ * les salles recensées (données sourcées) et les chantiers annoncés par le ministère de la Culture.
+ * Aucun chiffre non vérifié : les montants du Fonds ne sont pas publiés ici, faute de source officielle en ligne.
+ */
+import { getCollection } from "astro:content";
+import { ArrowRight, ExternalLink } from "@lucide/astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Chapter from "../components/Chapter.astro";
+import Thread from "../components/Thread.astro";
+import { getMembres, getTextes } from "../lib/content";
+import { site } from "../data/site";
+
+const loi = "/textes-juridiques/loi-2002-18";
+const registre = "/textes-juridiques/decret-2004-733-registre-public";
+const billetterie = "/textes-juridiques/decret-2004-734-billetterie-nationale";
+const fonds = "/textes-juridiques/decret-2004-736-fonds-de-promotion";
+const carte = "/textes-juridiques/decret-2004-737-carte-professionnelle";
+
+const membres = await getMembres();
+const textes = await getTextes();
+const salles = (await getCollection("salles")).filter((s) => s.data.status === "ouverte");
+const pathe = salles.find((s) => s.id === "pathe-dakar");
+
+const plan = (await getCollection("actualites")).find((a) => a.id.includes("plan-strategique"));
+
+const chiffres = [
+  { value: String(textes.length), label: "textes de loi : la loi de 2002 et ses cinq décrets", href: "/textes-juridiques" },
+  { value: String(membres.length), label: `entreprises membres du ${site.name}`, href: "/membres" },
+  { value: String(salles.length), label: "salles en activité recensées à Dakar", href: "/cinema#salles" },
+  ...(pathe?.data.seats
+    ? [{ value: pathe.data.seats.toLocaleString("fr-FR"), label: `fauteuils au Pathé Dakar, ${pathe.data.screens} salles`, href: "/cinema" }]
+    : []),
+];
+
+/** Décret n° 2004-736, article premier, mot pour mot. */
+const objectifsFonds = [
+  "apporter le concours financier de l’Etat à la production et à la coproduction de films par les entreprises citées à l’article 2 du présent décret",
+  "appuyer toute action de promotion du cinéma national, notamment en facilitant la participation à des manifestations cinématographiques au niveau national et international",
+  "concourir à la mise en place et à la modernisation de structures et équipements techniques destinés à amoindrir les coûts de production et de post production des films sénégalais et africains",
+  "venir en aide aux associations professionnelles relevant du secteur de la cinématographie et de l’audiovisuel",
+  "accorder des prix et récompenses à des œuvres cinématographiques de tous genres et de tous formats ainsi qu’à leurs composantes artistiques et techniques",
+  "soutenir la formation et le perfectionnement dans les métiers du cinéma et de l’audiovisuel par la formation professionnelle, les stages, les coproductions ainsi que la réalisation de films de court métrage",
+  "concourir à la modernisation et à la rénovation des salles de cinéma",
+  "supporter à une hauteur ne dépassant pas 10 % du montant total du fonds, les frais de fonctionnement interne",
+];
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+
+<BaseLayout
+  title="Industrie & économie"
+  description="L’économie du cinéma et de l’audiovisuel au Sénégal : Fonds de promotion, billetterie nationale, salles, registre public, carte professionnelle et plan stratégique 2026-2030."
+>
+  <PageHeader
+    eyebrow="Le secteur"
+    title="Industrie & économie"
+    lead="Financement public, contrôle des recettes, salles, accès à la profession : ce que prévoient les textes pour l’économie du cinéma et de l’audiovisuel au Sénégal, et les chantiers annoncés par l’État."
+  >
+    <p class="refs">
+      D’après la <a href={loi}>loi n° 2002-18</a> et ses <a href="/textes-juridiques">décrets d’application</a> de 2004.
+    </p>
+  </PageHeader>
+
+  <section class="container chiffres-wrap" aria-label="Repères">
+    <ul role="list" class="chiffres">
+      {
+        chiffres.map((c) => (
+          <li>
+            <a href={c.href}>
+              <strong>{c.value}</strong>
+              <span>{c.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Chapter id="fonds" illustration="economie" side="left" num="01" kicker="Financement" title="Le Fonds de promotion">
+    <p class="lead">
+      « Le concours financier de l’Etat au développement des activités liées à la cinématographie et à l’audiovisuel se fait
+      par le biais d’un fonds de promotion de l’industrie cinématographique et audiovisuelle. »
+    </p>
+    <p>
+      Peuvent en bénéficier les entreprises de production, de post-production, de distribution, d’exploitation, de formation
+      et de promotion inscrites au registre public de la cinématographie et de l’audiovisuel, ainsi que les services
+      techniques de l’État qui contribuent à la promotion du cinéma national. Les redevances de tournage des films étrangers
+      lui sont destinées.
+    </p>
+    <p class="sources">
+      <a href={`${loi}#article-9`}>Loi, art. 9</a>
+      <a href={`${fonds}#article-2`}>Décret n° 2004-736, art. 2</a>
+      <a href={`${loi}#article-5`}>Loi, art. 5</a>
+    </p>
+    <Fragment slot="wide">
+      <h3 class="title-chevrons wide-title">Les objectifs du Fonds</h3>
+      <ol role="list" class="objectifs">
+        {
+          objectifsFonds.map((o, i) => (
+            <li>
+              <span class="n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <p>{capitalize(o)}.</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="source-line">
+        <a href={`${fonds}#article-premier`} class="source-link">Décret n° 2004-736, article premier</a>
+      </p>
+    </Fragment>
+  </Chapter>
+
+  <Thread from="left" />
+
+  <Chapter id="billetterie" illustration="agenda" side="right" num="02" kicker="Recettes" title="La billetterie nationale">
+    <p class="lead">
+      « Il est institué une billetterie nationale de la cinématographie destinée à assurer le contrôle de l’exploitation des
+      films cinématographiques. »
+    </p>
+    <p>
+      Placée sous le contrôle conjoint des ministres chargés de la Cinématographie et des Finances, elle émet et fournit aux
+      exploitants de salles, sur tout le territoire, des billets d’entrée uniformes.
+    </p>
+    <p class="sources">
+      <a href={`${loi}#article-8`}>Loi, art. 8</a>
+      <a href={`${billetterie}#article-premier`}>Décret n° 2004-734, art. 1er</a>
+      <a href={`${billetterie}#article-2`}>art. 2</a>
+    </p>
+  </Chapter>
+
+  <Thread from="right" />
+
+  <Chapter id="salles" illustration="projecteur" side="left" num="03" kicker="Exploitation" title="Les salles de cinéma">
+    <p class="lead">
+      L’exploitation en public des films est subordonnée à l’obtention d’un visa délivré par le ministre chargé de la
+      Cinématographie et de l’Audiovisuel.
+    </p>
+    <p>Les salles en activité que nous avons recensées, avec leurs sources :</p>
+    <p class="sources">
+      <a href={`${loi}#article-6`}>Loi, art. 6</a>
+    </p>
+    <Fragment slot="wide">
+      <ul role="list" class="salles">
+        {
+          salles.map((s) => (
+            <li>
+              <h3>{s.data.name}</h3>
+              <p class="salle-meta">
+                {[
+                  s.data.area ? `${s.data.city}, ${s.data.area}` : s.data.city,
+                  s.data.screens && `${s.data.screens} salles`,
+                  s.data.seats && `${s.data.seats.toLocaleString("fr-FR")} fauteuils`,
+                  s.data.opened && `ouverture : ${s.data.opened.toLowerCase()}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              {s.data.note && <p class="muted">{s.data.note}</p>}
+              <p class="salle-sources">
+                Source{s.data.sources.length > 1 ? "s" : ""} :{" "}
+                {s.data.sources.map((src, i) => (
+                  <>
+                    {i > 0 && ", "}
+                    <a href={src.url} rel="noopener" target="_blank">
+                      {src.name}
+                    </a>
+                  </>
+                ))}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="source-line">
+        <a href="/cinema" class="btn btn-ink btn-small">Programme et salles <ArrowRight aria-hidden="true" /></a>
+      </p>
+    </Fragment>
+  </Chapter>
+
+  <Thread from="left" />
+
+  <Chapter id="profession" illustration="balance" side="right" num="04" kicker="Profession" title="Registre, carte et barème">
+    <p class="lead">Trois outils encadrent l’activité des entreprises et des professionnels.</p>
+    <dl class="outils">
+      <div>
+        <dt><a href={registre}>Le registre public</a></dt>
+        <dd>
+          Tenu au ministère, il assure la publicité des actes et conventions de la production, de la distribution et de
+          l’exploitation des films au Sénégal.
+          <a href={`${loi}#article-13`} class="ref">Loi, art. 13</a>
+        </dd>
+      </div>
+      <div>
+        <dt><a href={carte}>La carte professionnelle</a></dt>
+        <dd>
+          Les principaux collaborateurs des entreprises du secteur et les collaborateurs de création de films doivent en être
+          titulaires.
+          <a href={`${loi}#article-12`} class="ref">Loi, art. 12</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Le barème de rémunération minimum</dt>
+        <dd>
+          Applicable à toutes les productions de films sur le territoire national, il est proposé par les organisations
+          interprofessionnelles et homologué par le ministre chargé du Travail.
+          <a href={`${loi}#article-10`} class="ref">Loi, art. 10 et 11</a>
+        </dd>
+      </div>
+    </dl>
+  </Chapter>
+
+  <Thread from="right" />
+
+  <Chapter id="tournages" illustration="carte" side="left" num="05" kicker="Tournages" title="Tourner au Sénégal">
+    <p class="lead">
+      Le tournage de toute œuvre cinématographique et audiovisuelle est soumis à autorisation. Les films produits par des
+      personnes étrangères paient une redevance, versée au Fonds de promotion.
+    </p>
+    <div class="actions">
+      <a href="/tourner-au-senegal" class="btn btn-ink btn-small">Les démarches <ArrowRight aria-hidden="true" /></a>
+    </div>
+    <p class="sources">
+      <a href={`${loi}#article-2`}>Loi, art. 2</a>
+      <a href={`${loi}#article-5`}>art. 5</a>
+    </p>
+  </Chapter>
+
+  {
+    plan && (
+      <>
+        <Thread from="left" />
+        <Chapter id="chantiers" illustration="reseau" side="right" num="06" kicker="Perspectives" title="Les chantiers annoncés">
+          <p class="lead">{plan.data.summary}</p>
+          <p>
+            Du 10 au 12 février 2026, l’atelier d’orientation du plan stratégique 2026-2030 a relevé des infrastructures de
+            diffusion insuffisantes, un financement faible et un marché étroit. Le ministre de la Culture a annoncé :
+          </p>
+          <ul role="list" class="chantiers">
+            <li>la réforme du code de la cinématographie ;</li>
+            <li>la création d’un Centre national de la cinématographie ;</li>
+            <li>la création d’une Cité du cinéma et de l’audiovisuel ;</li>
+            <li>la sauvegarde du patrimoine filmique.</li>
+          </ul>
+          <p class="sources">
+            <a href={`/actualites/${plan.id}`}>Lire l’actualité</a>
+            <a href={plan.data.source.url} rel="noopener" target="_blank">
+              Source : {plan.data.source.name} <ExternalLink aria-hidden="true" />
+            </a>
+          </p>
+        </Chapter>
+      </>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .refs {
+    margin-top: var(--space-m);
+    color: var(--text-muted);
+  }
+  .chiffres-wrap {
+    padding-block: var(--space-xl) 0;
+  }
+  .chiffres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: var(--space-l);
+  }
+  .chiffres a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-top: var(--space-s);
+    border-top: var(--rule);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s var(--ease);
+  }
+  .chiffres a:hover {
+    border-color: var(--red);
+  }
+  .chiffres strong {
+    font-size: var(--step-4);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .chiffres span {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+  .sources a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--accent);
+  }
+  .sources :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+  .wide-title {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-xl);
+  }
+  .objectifs {
+    display: grid;
+    gap: var(--space-l) var(--space-xl);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+  .objectifs li {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: var(--space-s);
+    align-items: start;
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--border-strong);
+  }
+  .objectifs .n {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border: 2px solid var(--red);
+    border-radius: 50%;
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .objectifs p {
+    color: var(--text-muted);
+  }
+  .source-line {
+    margin-top: var(--space-xl);
+  }
+  .salles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--space-l) var(--space-xl);
+  }
+  .salles li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding-top: var(--space-m);
+    border-top: var(--rule);
+  }
+  .salles h3 {
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  .salle-meta {
+    font-weight: 600;
+  }
+  .salle-sources {
+    font-size: var(--step--1);
+    color: var(--text-subtle);
+  }
+  .outils {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-xs);
+  }
+  .outils > div {
+    padding-left: var(--space-m);
+    border-left: 4px solid var(--red);
+  }
+  .outils dt {
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .outils dt a {
+    color: inherit;
+  }
+  .outils dd {
+    margin-top: 0.3rem;
+    color: var(--text-muted);
+  }
+  .ref {
+    display: inline-block;
+    margin-left: 0.3rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .chantiers {
+    display: grid;
+    gap: var(--space-xs);
+    margin-block: var(--space-xs);
+  }
+  .chantiers li {
+    padding-left: var(--space-m);
+    border-left: 4px solid var(--red);
+    font-weight: 600;
+  }
+</style>

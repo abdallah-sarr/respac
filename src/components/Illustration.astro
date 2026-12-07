@@ -1,0 +1,24 @@
+---
+/** Illustration au trait du RESPAC (voir src/data/illustrations.ts). Décorative : masquée aux lecteurs d'écran. */
+import { illustrations, type IllustrationName } from "../data/illustrations";
+
+interface Props {
+  name: IllustrationName;
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 480 360"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="3"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  class:list={["illu", className]}
+  set:html={illustrations[name]}
+/>
