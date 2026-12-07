@@ -168,7 +168,8 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  h5 {
     line-height: 1.12;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -526,9 +527,16 @@
     font-weight: 600;
     margin-top: 1.6em;
   }
+  .prose h5 {
+    font-size: var(--step-0);
+    font-weight: 600;
+    font-style: italic;
+    margin-top: 1.4em;
+  }
   .prose h2 + *,
   .prose h3 + *,
-  .prose h4 + * {
+  .prose h4 + *,
+  .prose h5 + * {
     margin-top: 0.6em;
   }
   .prose ul,
