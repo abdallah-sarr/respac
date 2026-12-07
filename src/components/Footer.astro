@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { Mail, MapPin } from "@lucide/astro";
 import logo from "../assets/brand/respac.png";
 import { mainNav, secondaryNav, site } from "../data/site";
+import { accroche } from "../data/reseau";
 import { contentUpdatedAt, formatDate } from "../lib/format";
 
 const year = new Date().getFullYear();
@@ -13,7 +14,7 @@ const year = new Date().getFullYear();
   <div class="container grid-footer">
     <div class="about">
       <Image src={logo} alt={site.name} width={150} height={46} />
-      <p>{site.fullName}.</p>
+      <p>{site.fullName}. {accroche}</p>
       <ul role="list" class="contact">
         <li>
           <MapPin aria-hidden="true" />

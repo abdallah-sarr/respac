@@ -6,7 +6,7 @@ import { site } from "../data/site";
 import { getMembres } from "../lib/content";
 import Photo from "../components/Photo.astro";
 import { photos } from "../data/photos";
-import { missions, presentation } from "../data/reseau";
+import { espace, missions, organisation, presentation } from "../data/reseau";
 
 const membres = await getMembres();
 
@@ -14,33 +14,6 @@ const aps = {
   name: "APS, 19 septembre 2023",
   url: "https://aps.sn/le-rescap-souligne-lurgence-de-la-structuration-du-cinema-senegalais/",
 };
-
-const combats = [
-  {
-    title: "Défendre les entreprises, la création et l’emploi",
-    text: "Le réseau représente les sociétés de production sénégalaises et les métiers qu’elles font vivre.",
-  },
-  {
-    title: "Une meilleure gestion du FOPICA",
-    text: "Le Fonds de promotion de l’industrie cinématographique et audiovisuelle doit être géré plus efficacement au service des productions.",
-  },
-  {
-    title: "Des financements innovants",
-    text: "Fonds de garantie et crédit d’impôt pour compléter le financement public des films.",
-  },
-  {
-    title: "La formation du capital humain",
-    text: "Former techniciens, auteurs et producteurs pour professionnaliser le secteur.",
-  },
-  {
-    title: "Les quotas de films nationaux",
-    text: "Faire respecter la place des films sénégalais à l’écran.",
-  },
-  {
-    title: "La distribution",
-    text: "Permettre aux films produits au Sénégal de trouver leurs salles et leurs publics.",
-  },
-];
 
 const presse = [
   {
@@ -65,7 +38,7 @@ const presse = [
 
 <BaseLayout
   title="Le réseau"
-  description={`Le ${site.name}, ${site.fullName} : mission, président, combats pour la structuration du cinéma et de l’audiovisuel au Sénégal.`}
+  description={`Le ${site.name}, ${site.fullName} : présentation, objectifs, organisation et présidence du réseau.`}
 >
   <PageHeader eyebrow="Le réseau" title="Le RESPAC" lead={`${site.fullName}.`} />
 
@@ -77,23 +50,11 @@ const presse = [
   <section class="section">
     <div class="container intro">
       <div class="intro-text">
-        <h2 class="section-title">Des producteurs qui s’organisent</h2>
+        <h2 class="section-title">Présentation du {site.name}</h2>
         <div class="prose mt-l">
-          <p>
-            Le {site.name} réunit des sociétés sénégalaises de production audiovisuelle et cinématographique :
-            longs et courts métrages de fiction, documentaires, films publicitaires et production
-            exécutive de tournages étrangers. Il compte aujourd’hui <strong>{membres.length} entreprises membres</strong>.
-          </p>
           <p>{presentation}</p>
-          <p>
-            Sa conviction : le cinéma sénégalais a besoin d’un secteur structuré pour durer. Le réseau défend les
-            entreprises de production, la création et l’emploi, et porte auprès des pouvoirs publics et des partenaires
-            financiers les réformes qu’il juge urgentes.
-          </p>
+          <p><strong>{espace.title}.</strong> {espace.text}</p>
         </div>
-        <p class="mt-l">
-          <a href={aps.url} class="source-link" rel="noopener" target="_blank">Source : {aps.name}</a>
-        </p>
       </div>
 
       <aside class="president card">
@@ -118,7 +79,6 @@ const presse = [
         <div>
           <p class="eyebrow">Nos missions</p>
           <h2 id="missions" class="section-title">Nos objectifs</h2>
-          <p>Ce que le réseau construit, au quotidien, pour les professionnels du secteur.</p>
         </div>
       </div>
       <ul role="list" class="missions">
@@ -134,22 +94,17 @@ const presse = [
     </div>
   </section>
 
-  <section class="section" aria-labelledby="combats">
+  <section class="section" aria-labelledby="organisation">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Plaidoyer</p>
-          <h2 id="combats" class="section-title">Ce que le réseau défend</h2>
-          <p>
-            Les chantiers prioritaires exposés par le {site.name} lors de sa rencontre avec les partenaires du secteur,
-            en septembre 2023.
-          </p>
+          <p class="eyebrow">Gouvernance</p>
+          <h2 id="organisation" class="section-title">Notre Organisation</h2>
         </div>
-        <a href={aps.url} class="source-link" rel="noopener" target="_blank">Source : {aps.name}</a>
       </div>
       <ol role="list" class="combats">
         {
-          combats.map((c, i) => (
+          organisation.map((c, i) => (
             <li class="card">
               <span class="num">{String(i + 1).padStart(2, "0")}</span>
               <h3>{c.title}</h3>

@@ -247,7 +247,7 @@
   .section-head > div {
     max-width: 62ch;
   }
-  .section-head p {
+  .section-head p:not(.eyebrow) {
     margin-top: var(--space-s);
     color: var(--text-muted);
     font-size: var(--step-1);

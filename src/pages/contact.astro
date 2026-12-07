@@ -3,6 +3,7 @@ import { Mail, MapPin, Send } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { contactSubjects as objets, site } from "../data/site";
+import { contactIntro } from "../data/reseau";
 
 ---
 
@@ -10,7 +11,7 @@ import { contactSubjects as objets, site } from "../data/site";
   title="Contact"
   description={`Écrire au ${site.name} : adhésion, projet de tournage, presse, mise à jour d’une fiche membre.`}
 >
-  <PageHeader eyebrow="Contact" title="Écrire au RESPAC" lead="Adhésion, projet de tournage, presse ou simple question : le secrétariat vous répond." />
+  <PageHeader eyebrow="Contact" title={contactIntro.title} lead={contactIntro.text.replace(" ?", "\u00a0?")} />
 
   <section class="section-tight">
     <div class="container layout">

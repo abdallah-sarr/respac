@@ -1,20 +1,21 @@
 ---
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
-import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, ExternalLink, MapPin, Scale, Tag } from "@lucide/astro";
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, ExternalLink, MapPin, Scale, Tag } from "@lucide/astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FilmPoster from "../components/FilmPoster.astro";
 import Photo from "../components/Photo.astro";
 import { site } from "../data/site";
-import { adhesionIntro, espace, piliers } from "../data/reseau";
+import { accroche, adhesionIntro, contactIntro, espace, missions, piliers, presentation } from "../data/reseau";
 import { getPhoto, photos } from "../data/photos";
 import { partenaires } from "../data/partenaires";
 import { displayTitle, getActualites, getAgenda, getMembres, getTextes, hasProfile, patheFilmUrl, posterFor } from "../lib/content";
 import { contentUpdatedAt, formatDate, formatRange, isoDate } from "../lib/format";
 
 /*
- * Accueil. Mise en page inspirée des sites éditoriaux du cinéma (Unifrance, SPI) :
- * « à la une », listes à flèches, carrousels avec compteur, filets épais et panneaux noirs.
+ * Accueil. Sections dans l'ordre du cahier des charges du RESPAC : présentation, annuaire des membres
+ * (logos), actualités du secteur, agenda des événements, productions, puis adhésion et contact.
+ * Textes : ceux de l'institution (ancien site), sans réécriture.
  */
 
 const membres = await getMembres();
@@ -49,25 +50,6 @@ const stats = [
   { value: textes.length, label: "textes de loi en ligne", href: "/textes-juridiques" },
 ];
 
-const priorites = [
-  {
-    title: "Défendre les entreprises",
-    text: "Porter la voix des sociétés de production sénégalaises, de la création et de l’emploi du secteur.",
-  },
-  {
-    title: "Mieux gérer le FOPICA",
-    text: "Une gestion plus efficace du Fonds de promotion de l’industrie cinématographique et audiovisuelle.",
-  },
-  {
-    title: "Financer autrement",
-    text: "Des financements innovants pour la production : fonds de garantie, crédit d’impôt.",
-  },
-  {
-    title: "Former et diffuser",
-    text: "Former les talents, faire respecter les quotas de films nationaux et régler la question de la distribution.",
-  },
-];
-
 /** Visuel d'une actualité : sa photo, sinon l'affiche du film associé. */
 const visuel = (a: NonNullable<typeof une>) => ({
   photo: getPhoto(a.data.photo),
@@ -81,15 +63,12 @@ const uneVisuel = une ? visuel(une) : undefined;
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-text">
-        <p class="eyebrow">Réseau des producteurs · Sénégal</p>
-        <h1>Le cinéma sénégalais se produit <span class="accent">ensemble.</span></h1>
-        <p class="lead">
-          Le {site.name} fédère les entreprises sénégalaises de production audiovisuelle et cinématographique pour
-          structurer le secteur, défendre ses métiers et faire circuler ses films.
-        </p>
+        <p class="eyebrow">{site.name} · Sénégal</p>
+        <h1>{accroche}</h1>
+        <p class="lead">{site.fullName}.</p>
         <div class="cta">
-          <a href="/membres" class="btn btn-ink">Découvrir les membres <ArrowRight aria-hidden="true" /></a>
-          <a href="/adherer" class="btn">Adhérer au réseau</a>
+          <a href="/adherer" class="btn btn-ink">Adhérer <ArrowRight aria-hidden="true" /></a>
+          <a href="/le-respac" class="btn">En savoir plus</a>
         </div>
         <ul role="list" class="stats">
           {
@@ -139,15 +118,96 @@ const uneVisuel = une ? visuel(une) : undefined;
     </div>
   </section>
 
+  <!-- Présentation du RESPAC -->
+  <section class="section section-alt" aria-labelledby="mission-titre">
+    <div class="container mission">
+      <div class="mission-intro">
+        <p class="eyebrow">Présentation du {site.name}</p>
+        <h2 id="mission-titre" class="section-title">{espace.title}</h2>
+        <p class="lead">{espace.text}</p>
+        <p class="muted">{presentation}</p>
+        <div class="mission-links">
+          <a href="/le-respac" class="btn btn-ink btn-small">En savoir plus</a>
+        </div>
+      </div>
+      <div>
+        <h3 class="title-chevrons col-title">Nos objectifs</h3>
+        <ol role="list" class="priorities">
+          {
+            missions.map((m) => (
+              <li>
+                <h4>{m.title}</h4>
+                <p>{m.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Annuaire -->
+  <section class="section" aria-labelledby="annuaire-titre">
+    <div class="container split">
+      <div class="split-col">
+        <p class="eyebrow">Annuaire des membres</p>
+        <h2 id="annuaire-titre" class="section-title">Nos membres</h2>
+        <p class="split-lead">{membres.length} entreprises membres.</p>
+        <ul role="list" class="arrow-list">
+          {
+            activites.map((a) => (
+              <li>
+                <a href={`/membres?activite=${encodeURIComponent(a.name)}`}>
+                  <span>{a.name}</span>
+                  <span class="count">{a.count}</span>
+                  <ArrowRight aria-hidden="true" />
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href="/membres">
+              <span>Tous les membres</span>
+              <span class="count">{membres.length}</span>
+              <ArrowRight aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+        <a href="/membres" class="btn btn-ink btn-small mt-l">Voir tous les membres</a>
+      </div>
+
+      <div class="split-col">
+        <h3 class="title-chevrons col-title">Liste des entreprises</h3>
+        <ul role="list" class="logo-wall">
+          {
+            withLogo.map((m) => (
+              <li>
+                <a href={hasProfile(m) ? `/membres/${m.id}` : "/membres"} title={m.data.name}>
+                  <Image src={m.data.logo!} alt={m.data.name} width={220} height={110} fit="contain" densities={[1, 2]} />
+                </a>
+              </li>
+            ))
+          }
+          <li class="more">
+            <a href="/membres">
+              <strong>+{membres.length - withLogo.length}</strong>
+              <span>autres membres</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- À la une -->
   {
     une && uneVisuel && (
-      <section class="section" aria-labelledby="une-titre">
+      <section class="section section-alt" aria-labelledby="une-titre">
         <div class="container">
           <div class="section-head">
             <div>
               <p class="eyebrow">Actualités</p>
-              <h2 id="une-titre" class="section-title">À la une</h2>
+              <h2 id="une-titre" class="section-title">Actualité du secteur</h2>
             </div>
             <a href="/actualites" class="btn btn-ink btn-small">Toutes les actualités</a>
           </div>
@@ -205,92 +265,50 @@ const uneVisuel = une ? visuel(une) : undefined;
     )
   }
 
-  <!-- Mission -->
-  <section class="section section-alt" aria-labelledby="mission-titre">
-    <div class="container mission">
-      <div class="mission-intro">
-        <p class="eyebrow">Le réseau</p>
-        <h2 id="mission-titre" class="section-title">{espace.title}</h2>
-        <p class="lead">{espace.text}</p>
-        <p class="muted">
-          Présidé par {site.president}, le {site.name} plaide pour une industrie du cinéma et de l’audiovisuel
-          organisée, financée et tournée vers ses publics.
-        </p>
-        <div class="mission-links">
-          <a href="/le-respac" class="btn btn-ink btn-small">En savoir plus sur le réseau</a>
-          <a
-            class="source-link"
-            href="https://aps.sn/le-rescap-souligne-lurgence-de-la-structuration-du-cinema-senegalais/"
-            rel="noopener"
-            target="_blank">Source : APS, 19 septembre 2023</a
-          >
-        </div>
-      </div>
-      <ol role="list" class="priorities">
+  <!-- Festivals et marchés -->
+  <section class="section" aria-labelledby="festivals-titre">
+    <div class="container">
+      <h2 id="festivals-titre" class="title-chevrons center-title">Agenda des événements</h2>
+      <ul role="list" class="events">
         {
-          priorites.map((p) => (
-            <li>
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-            </li>
-          ))
+          rendezVous.map((e) => {
+            const photo = getPhoto(e.data.photo);
+            const url = e.data.website ?? "/agenda";
+            return (
+              <li>
+                <article class="event">
+                  <div class="event-top">
+                    <div class="event-thumb" aria-hidden="true">
+                      {photo ? <Photo photo={photo} sizes="120px" widths={[240]} decorative /> : <span class="thumb-flag" />}
+                    </div>
+                    <div class="event-info">
+                      <h3>
+                        <a href={url} class="stretched" {...(e.data.website ? { rel: "noopener", target: "_blank" } : {})}>
+                          {e.data.title}
+                        </a>
+                      </h3>
+                      <p>
+                        <Tag aria-hidden="true" /> {e.data.category}
+                      </p>
+                      <p>
+                        <CalendarDays aria-hidden="true" />
+                        <time datetime={isoDate(e.data.start)}>{formatRange(e.data.start, e.data.end)}</time>
+                      </p>
+                      <p>
+                        <MapPin aria-hidden="true" /> {e.data.city}, {e.data.country}
+                      </p>
+                    </div>
+                  </div>
+                  <ArrowRight aria-hidden="true" class="event-arrow" />
+                </article>
+              </li>
+            );
+          })
         }
-      </ol>
-    </div>
-  </section>
-
-  <!-- Annuaire -->
-  <section class="section" aria-labelledby="annuaire-titre">
-    <div class="container split">
-      <div class="split-col">
-        <p class="eyebrow">Annuaire</p>
-        <h2 id="annuaire-titre" class="section-title">Trouver une société</h2>
-        <p class="split-lead">
-          {membres.length} entreprises de production : fiction, documentaire, film publicitaire, production exécutive.
-        </p>
-        <ul role="list" class="arrow-list">
-          {
-            activites.map((a) => (
-              <li>
-                <a href={`/membres?activite=${encodeURIComponent(a.name)}`}>
-                  <span>{a.name}</span>
-                  <span class="count">{a.count}</span>
-                  <ArrowRight aria-hidden="true" />
-                </a>
-              </li>
-            ))
-          }
-          <li>
-            <a href="/membres">
-              <span>Tous les membres</span>
-              <span class="count">{membres.length}</span>
-              <ArrowRight aria-hidden="true" />
-            </a>
-          </li>
-        </ul>
-        <a href="/membres" class="btn btn-ink btn-small mt-l">Chercher une société</a>
-      </div>
-
-      <div class="split-col">
-        <h3 class="title-chevrons col-title">Les sociétés du réseau</h3>
-        <ul role="list" class="logo-wall">
-          {
-            withLogo.map((m) => (
-              <li>
-                <a href={hasProfile(m) ? `/membres/${m.id}` : "/membres"} title={m.data.name}>
-                  <Image src={m.data.logo!} alt={m.data.name} width={220} height={110} fit="contain" densities={[1, 2]} />
-                </a>
-              </li>
-            ))
-          }
-          <li class="more">
-            <a href="/membres">
-              <strong>+{membres.length - withLogo.length}</strong>
-              <span>autres membres</span>
-            </a>
-          </li>
-        </ul>
-      </div>
+      </ul>
+      <p class="center-cta">
+        <a href="/agenda" class="btn btn-ink">Tout l’agenda</a>
+      </p>
     </div>
   </section>
 
@@ -364,59 +382,12 @@ const uneVisuel = une ? visuel(une) : undefined;
     </div>
   </section>
 
-  <!-- Festivals et marchés -->
-  <section class="section" aria-labelledby="festivals-titre">
-    <div class="container">
-      <h2 id="festivals-titre" class="title-chevrons center-title">Les prochains festivals et marchés</h2>
-      <ul role="list" class="events">
-        {
-          rendezVous.map((e) => {
-            const photo = getPhoto(e.data.photo);
-            const url = e.data.website ?? "/agenda";
-            return (
-              <li>
-                <article class="event">
-                  <div class="event-top">
-                    <div class="event-thumb" aria-hidden="true">
-                      {photo ? <Photo photo={photo} sizes="120px" widths={[240]} decorative /> : <span class="thumb-flag" />}
-                    </div>
-                    <div class="event-info">
-                      <h3>
-                        <a href={url} class="stretched" {...(e.data.website ? { rel: "noopener", target: "_blank" } : {})}>
-                          {e.data.title}
-                        </a>
-                      </h3>
-                      <p>
-                        <Tag aria-hidden="true" /> {e.data.category}
-                      </p>
-                      <p>
-                        <CalendarDays aria-hidden="true" />
-                        <time datetime={isoDate(e.data.start)}>{formatRange(e.data.start, e.data.end)}</time>
-                      </p>
-                      <p>
-                        <MapPin aria-hidden="true" /> {e.data.city}, {e.data.country}
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRight aria-hidden="true" class="event-arrow" />
-                </article>
-              </li>
-            );
-          })
-        }
-      </ul>
-      <p class="center-cta">
-        <a href="/agenda" class="btn btn-ink">Tous les festivals et rendez-vous</a>
-      </p>
-    </div>
-  </section>
-
   <!-- Cadre légal + adhésion -->
   <section class="duo" aria-label="Cadre légal et adhésion">
     <div class="container duo-grid">
       <div class="duo-col" aria-labelledby="textes-titre">
         <p class="eyebrow">Cadre légal</p>
-        <h2 id="textes-titre" class="section-title">Les textes qui régissent le cinéma</h2>
+        <h2 id="textes-titre" class="section-title">Textes juridiques</h2>
         <p class="split-lead">La loi de 2002 et ses cinq décrets d’application, en texte intégral et article par article.</p>
         <ol role="list" class="laws">
           {
@@ -438,25 +409,21 @@ const uneVisuel = une ? visuel(une) : undefined;
 
       <div class="duo-col adhesion" aria-labelledby="adhesion-titre">
         <p class="eyebrow">Adhésion</p>
-        <h2 id="adhesion-titre" class="section-title">Vous êtes producteur ? Adhérez au {site.name}</h2>
+        <h2 id="adhesion-titre" class="section-title">Pourquoi devenir membre&nbsp;?</h2>
         <p class="split-lead">{adhesionIntro}</p>
-        <p class="avantages-title">Vos avantages :</p>
         <ul role="list" class="avantages">
           {
             piliers.map((p) => (
               <li>
-                <Check aria-hidden="true" />
-                <div>
-                  <strong>{p.title}</strong>
-                  <span>{p.text}</span>
-                </div>
+                <strong>{p.title}</strong>
+                <span>{p.items.join(" · ")}</span>
               </li>
             ))
           }
         </ul>
         <div class="adhesion-cta">
           <a href="/adherer" class="btn btn-primary">Je deviens membre <ArrowRight aria-hidden="true" /></a>
-          <a href="/contact?objet=adhesion" class="btn btn-outline-inv">Nous écrire</a>
+          <a href="/contact?objet=adhesion" class="btn btn-outline-inv">Contactez-nous</a>
         </div>
       </div>
     </div>
@@ -465,7 +432,7 @@ const uneVisuel = une ? visuel(une) : undefined;
   <!-- Partenaires -->
   <section class="section section-alt" aria-labelledby="partenaires-titre">
     <div class="container">
-      <h2 id="partenaires-titre" class="title-chevrons center-title">Ils accompagnent le réseau</h2>
+      <h2 id="partenaires-titre" class="title-chevrons center-title">Partenaires</h2>
       <ul role="list" class="partners">
         {
           partenaires.map((p) => (
@@ -514,12 +481,12 @@ const uneVisuel = une ? visuel(une) : undefined;
   <section class="cta-band">
     <div class="container cta-inner">
       <div>
-        <h2>Une question, un projet de tournage, une adhésion ?</h2>
-        <p>Le secrétariat du {site.name} vous répond.</p>
+        <h2>{contactIntro.title}</h2>
+        <p>{contactIntro.text.replace(" ?", "\u00a0?")}</p>
       </div>
       <div class="cta-actions">
-        <a href="/contact" class="btn btn-primary">Nous écrire <ArrowRight aria-hidden="true" /></a>
-        <a href="/tourner-au-senegal" class="btn btn-ghost-light">Tourner au Sénégal</a>
+        <a href="/contact" class="btn btn-primary">Formulaire de contact <ArrowRight aria-hidden="true" /></a>
+        <a href={`mailto:${site.email}`} class="btn btn-ghost-light">{site.email}</a>
       </div>
     </div>
   </section>
@@ -608,11 +575,11 @@ const uneVisuel = une ? visuel(une) : undefined;
     align-items: center;
   }
   .hero h1 {
-    font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.4rem);
+    font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4.4rem);
     font-weight: 700;
-    line-height: 1;
+    line-height: 1.02;
     letter-spacing: -0.03em;
-    max-width: 13ch;
+    max-width: 16ch;
   }
   .accent {
     color: var(--accent);
@@ -885,14 +852,14 @@ const uneVisuel = une ? visuel(une) : undefined;
     display: grid;
     gap: var(--space-xs);
   }
-  .priorities h3 {
+  .priorities h4 {
     display: flex;
     align-items: center;
     gap: 0.7em;
     font-size: var(--step-1);
     font-weight: 700;
   }
-  .priorities h3::before {
+  .priorities h4::before {
     content: "";
     flex: none;
     width: 1.4em;
@@ -1285,29 +1252,14 @@ const uneVisuel = une ? visuel(une) : undefined;
   .adhesion .eyebrow {
     color: var(--text);
   }
-  .avantages-title {
-    margin-top: var(--space-xl);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
   .avantages {
     display: grid;
     gap: var(--space-m);
-    margin-top: var(--space-m);
+    margin-top: var(--space-xl);
   }
   .avantages li {
-    display: flex;
-    gap: var(--space-s);
-  }
-  .avantages :global(svg) {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    padding: 3px;
-    background: var(--red);
-    color: #fff;
+    padding-left: var(--space-m);
+    border-left: 4px solid var(--red);
   }
   .avantages strong {
     display: block;

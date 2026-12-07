@@ -4,75 +4,24 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Piliers from "../components/Piliers.astro";
 import { site } from "../data/site";
-import { adhesionIntro } from "../data/reseau";
-import { getMembres } from "../lib/content";
-
-const membres = await getMembres();
-
-const etapes = [
-  {
-    title: "Écrivez au secrétariat",
-    text: "Présentez votre société et vos productions dans le formulaire de contact, objet « Adhésion au RESPAC ».",
-  },
-  {
-    title: "Échange avec le réseau",
-    text: "Le secrétariat revient vers vous pour vous présenter les modalités d’adhésion.",
-  },
-  {
-    title: "Bienvenue dans le réseau",
-    text: "Votre société rejoint l’annuaire des membres, avec sa fiche, ses films et ses contacts.",
-  },
-];
+import { adhesionIntro, adhesionLead, contactIntro } from "../data/reseau";
 ---
 
 <BaseLayout
   title="Adhérer"
   description={`Devenir membre du ${site.name} : formations, réseautage, accompagnement et visibilité pour les entreprises sénégalaises de production audiovisuelle et cinématographique.`}
 >
-  <PageHeader eyebrow="Adhésion" title="Devenir membre" lead={adhesionIntro} />
+  <PageHeader eyebrow="Adhésion" title="Adhérer au RESPAC" lead={adhesionLead} />
 
   <section class="section-tight">
     <div class="container">
       <div class="section-head">
         <div>
           <h2 class="section-title">Pourquoi devenir membre ?</h2>
-          <p>
-            Rejoindre le {site.name}, c’est intégrer un réseau de {membres.length} entreprises qui défendent ensemble
-            le cinéma et l’audiovisuel sénégalais.
-          </p>
+          <p>{adhesionIntro}</p>
         </div>
       </div>
       <Piliers />
-    </div>
-  </section>
-
-  <section class="section section-alt" aria-labelledby="qui">
-    <div class="container split">
-      <div>
-        <p class="eyebrow">Qui peut adhérer</p>
-        <h2 id="qui" class="section-title">Les entreprises de production du Sénégal</h2>
-        <div class="prose mt-l">
-          <p>
-            Le {site.name} réunit les entreprises sénégalaises de production audiovisuelle et cinématographique :
-            longs et courts métrages de fiction, documentaires, films publicitaires et production exécutive de
-            tournages étrangers.
-          </p>
-        </div>
-        <a href="/membres" class="link-arrow mt-l">Voir les membres actuels <ArrowRight aria-hidden="true" /></a>
-      </div>
-      <ol role="list" class="etapes">
-        {
-          etapes.map((e, i) => (
-            <li>
-              <span class="num" aria-hidden="true">{i + 1}</span>
-              <div>
-                <h3>{e.title}</h3>
-                <p>{e.text}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
     </div>
   </section>
 
@@ -80,11 +29,11 @@ const etapes = [
     <div class="container">
       <div class="cta-band">
         <div>
-          <h2>Prêt à rejoindre le réseau ?</h2>
-          <p>Le secrétariat du {site.name} vous répond.</p>
+          <h2>{contactIntro.title}</h2>
+          <p>{contactIntro.text.replace(" ?", "\u00a0?")}</p>
         </div>
         <div class="cta-actions">
-          <a href="/contact?objet=adhesion" class="btn btn-light">Demander l’adhésion <ArrowRight aria-hidden="true" /></a>
+          <a href="/contact?objet=adhesion" class="btn btn-light">Je deviens membre <ArrowRight aria-hidden="true" /></a>
           <a href={`mailto:${site.email}`} class="btn btn-ghost-light"><Mail aria-hidden="true" /> {site.email}</a>
         </div>
       </div>
@@ -93,42 +42,6 @@ const etapes = [
 </BaseLayout>
 
 <style>
-  .split {
-    display: grid;
-    gap: var(--space-2xl);
-    align-items: start;
-  }
-  .etapes {
-    display: grid;
-    gap: var(--space-m);
-  }
-  .etapes li {
-    display: flex;
-    gap: var(--space-m);
-    padding: var(--space-l);
-    border-radius: var(--radius-l);
-    background: var(--surface-raised);
-    border: 1px solid var(--border);
-  }
-  .num {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--red);
-    color: #fff;
-    font-weight: 600;
-  }
-  .etapes h3 {
-    font-size: var(--step-1);
-    font-weight: 600;
-  }
-  .etapes p {
-    margin-top: 0.2rem;
-    color: var(--text-muted);
-  }
   .cta-band {
     display: flex;
     flex-wrap: wrap;
@@ -164,10 +77,5 @@ const etapes = [
   }
   .cta-band :global(:focus-visible) {
     outline-color: #fff;
-  }
-  @media (min-width: 900px) {
-    .split {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 </style>

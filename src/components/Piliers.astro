@@ -1,5 +1,5 @@
 ---
-import { Briefcase, GraduationCap, Megaphone, Network } from "@lucide/astro";
+import { Briefcase, Check, GraduationCap, Megaphone, Network } from "@lucide/astro";
 import { piliers } from "../data/reseau";
 
 interface Props {
@@ -19,7 +19,13 @@ const icons = { graduation: GraduationCap, network: Network, briefcase: Briefcas
             <Icon />
           </span>
           <H>{p.title}</H>
-          <p>{p.text}</p>
+          <ul role="list" class="items">
+            {p.items.map((item) => (
+              <li>
+                <Check aria-hidden="true" /> {item}
+              </li>
+            ))}
+          </ul>
         </li>
       );
     })
@@ -32,7 +38,7 @@ const icons = { graduation: GraduationCap, network: Network, briefcase: Briefcas
     gap: var(--space-m);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   }
-  li {
+  .piliers > li {
     display: grid;
     align-content: start;
     gap: var(--space-xs);
@@ -45,7 +51,7 @@ const icons = { graduation: GraduationCap, network: Network, briefcase: Briefcas
       box-shadow 0.25s var(--ease),
       border-color 0.25s var(--ease);
   }
-  li:hover {
+  .piliers > li:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-m);
     border-color: color-mix(in srgb, var(--red) 40%, var(--border));
@@ -70,7 +76,21 @@ const icons = { graduation: GraduationCap, network: Network, briefcase: Briefcas
     font-weight: 600;
     line-height: 1.25;
   }
-  p {
+  .items {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: var(--space-xs);
     color: var(--text-muted);
+  }
+  .items li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .items :global(svg) {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: var(--accent);
   }
 </style>
