@@ -41,14 +41,14 @@ const { eyebrow, title, lead, crumbs, long = false } = Astro.props;
     position: relative;
     overflow: hidden;
     padding-block: var(--space-2xl) var(--space-2xl);
-    background:
-      radial-gradient(60rem 22rem at 100% 0%, color-mix(in srgb, var(--red) 12%, transparent), transparent 70%),
-      var(--surface);
-    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    border-bottom: var(--rule);
   }
   h1 {
     max-width: 20ch;
     font-size: var(--step-5);
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
   h1.long {
     max-width: 38ch;

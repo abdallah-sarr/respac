@@ -107,6 +107,15 @@ const jsonLd = {
     empty.hidden = shown > 0;
   }
 
+  // Activité présélectionnée depuis l'adresse : /membres?activite=Documentaire
+  const fromUrl = new URLSearchParams(location.search).get("activite")?.toLocaleLowerCase("fr");
+  const preset = fromUrl ? buttons.find((b) => b.dataset.filter === fromUrl) : undefined;
+  if (preset) {
+    activity = preset.dataset.filter!;
+    for (const o of buttons) o.setAttribute("aria-pressed", String(o === preset));
+    apply();
+  }
+
   input.addEventListener("input", apply);
   for (const b of buttons) {
     b.addEventListener("click", () => {

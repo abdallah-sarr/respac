@@ -104,10 +104,18 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 86%, transparent);
-    backdrop-filter: saturate(1.6) blur(14px);
-    -webkit-backdrop-filter: saturate(1.6) blur(14px);
-    border-bottom: 1px solid var(--border);
+    /* Bandeau noir dans les deux thèmes, comme les sites éditoriaux du cinéma */
+    --bg: #0b0b0d;
+    --text: #f3f2f0;
+    --text-muted: #a9a6a1;
+    --surface-2: #1f1f24;
+    --border: #2c2c33;
+    --border-strong: #4a4a54;
+    --accent: #ff4d55;
+    --focus: #8ab4ff;
+    background: var(--bg);
+    color: var(--text);
+    border-bottom: 3px solid var(--red);
   }
   .bar {
     display: flex;
@@ -135,11 +143,12 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   .nav-desktop a {
     position: relative;
     display: block;
-    padding: 0.55rem 0.8rem;
-    border-radius: var(--radius-pill);
+    padding: 0.6rem 0.75rem;
     color: var(--text);
-    font-weight: 600;
-    font-size: 0.95rem;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
     transition: background-color 0.2s var(--ease);
@@ -153,12 +162,10 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   .nav-desktop a[aria-current="page"]::after {
     content: "";
     position: absolute;
-    left: 50%;
-    bottom: 0.15rem;
-    width: 5px;
-    height: 5px;
-    margin-left: -2.5px;
-    border-radius: 50%;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.2rem;
+    height: 3px;
     background: currentColor;
   }
 
@@ -173,8 +180,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid var(--border);
-    border-radius: 50%;
+    border: 1px solid var(--border-strong);
     background: transparent;
     color: var(--text);
     transition:
@@ -282,9 +288,11 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     display: inline-block;
     padding: 0.5rem 1rem;
     border: 1px solid var(--border-strong);
-    border-radius: var(--radius-pill);
     color: var(--text);
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-decoration: none;
   }
   .nav-mobile .flag-bar {

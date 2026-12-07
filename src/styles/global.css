@@ -31,6 +31,10 @@
   --focus: light-dark(#0b5fff, #8ab4ff);
   --success: light-dark(#00733a, #4cd38a);
   --logo-tile: #ffffff;
+  /* Encre : filets épais, boutons noirs et panneaux, à la manière des sites éditoriaux (Unifrance) */
+  --ink: light-dark(#111111, #f3f2f0);
+  --on-ink: light-dark(#ffffff, #111111);
+  --rule: 3px solid var(--ink);
 
   --font-sans: var(--font-raleway), system-ui, sans-serif;
 
@@ -51,14 +55,15 @@
   --space-2xl: clamp(2.5rem, 2rem + 2.5vw, 4rem);
   --space-3xl: clamp(3.5rem, 2.5rem + 5vw, 7rem);
 
-  --radius-s: 8px;
-  --radius-m: 14px;
-  --radius-l: 22px;
-  --radius-pill: 999px;
+  /* Angles droits : identité éditoriale */
+  --radius-s: 0;
+  --radius-m: 0;
+  --radius-l: 0;
+  --radius-pill: 0;
 
   --shadow-s: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.04);
-  --shadow-m: 0 10px 30px -12px rgb(0 0 0 / 0.18), 0 2px 6px rgb(0 0 0 / 0.05);
-  --shadow-l: 0 30px 60px -20px rgb(0 0 0 / 0.3);
+  --shadow-m: 0 12px 28px -18px rgb(0 0 0 / 0.25);
+  --shadow-l: 0 24px 48px -24px rgb(0 0 0 / 0.35);
 
   --container: 1200px;
   --gutter: clamp(1rem, 0.6rem + 2vw, 2rem);
@@ -250,33 +255,55 @@
   }
   .section-title {
     font-size: var(--step-4);
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
 
-  /* Petit surtitre avec les trois barres du drapeau */
+  /* Surtitre : trait épais incliné aux couleurs du drapeau, posé au-dessus du libellé */
   .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7em;
+    display: grid;
+    justify-items: start;
+    gap: 0.75em;
     font-size: var(--step--1);
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--text);
     margin-bottom: var(--space-s);
   }
   .eyebrow::before {
     content: "";
-    inline-size: 2.4em;
-    block-size: 4px;
-    border-radius: 2px;
-    background: linear-gradient(
-      90deg,
-      var(--flag-green) 0 31%,
-      transparent 31% 34.5%,
-      var(--flag-yellow) 34.5% 65.5%,
-      transparent 65.5% 69%,
-      var(--flag-red) 69%
-    );
+    inline-size: 3.2em;
+    block-size: 9px;
+    transform: skewX(-24deg);
+    transform-origin: left bottom;
+    background: linear-gradient(90deg, var(--flag-green) 0 33.3%, var(--flag-yellow) 0 66.6%, var(--flag-red) 0);
+  }
+  /* Titre centré encadré de chevrons : › Titre ‹ */
+  .title-chevrons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    text-align: center;
+  }
+  .title-chevrons::before,
+  .title-chevrons::after {
+    content: "";
+    flex: none;
+    width: 0.42em;
+    height: 0.42em;
+    border-top: 0.12em solid var(--red);
+    border-right: 0.12em solid var(--red);
+  }
+  .title-chevrons::before {
+    transform: rotate(45deg);
+  }
+  .title-chevrons::after {
+    transform: rotate(-135deg);
+  }
+  .rule {
+    border-top: var(--rule);
   }
 
   .flag-bar {
@@ -307,14 +334,16 @@
     align-items: center;
     justify-content: center;
     gap: 0.55em;
-    min-height: 48px;
-    padding: 0.7em 1.4em;
-    border-radius: var(--radius-pill);
-    border: 1.5px solid var(--btn-border);
+    min-height: 46px;
+    padding: 0.75em 1.3em;
+    border-radius: 0;
+    border: 2px solid var(--btn-border);
     background: var(--btn-bg);
     color: var(--btn-fg);
-    font-weight: 600;
-    font-size: var(--step-0);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     line-height: 1.1;
     text-decoration: none;
     text-align: center;
@@ -326,8 +355,7 @@
       box-shadow 0.2s var(--ease);
   }
   .btn:hover {
-    transform: translateY(-1px);
-    border-color: var(--text);
+    border-color: var(--ink);
   }
   .btn:active {
     transform: translateY(0);
@@ -341,7 +369,6 @@
     --btn-bg: var(--red);
     --btn-fg: var(--on-accent);
     --btn-border: var(--red);
-    box-shadow: 0 8px 20px -10px rgb(229 9 20 / 0.7);
   }
   .btn-primary:hover {
     --btn-bg: var(--red-strong);
@@ -357,16 +384,29 @@
     --btn-bg: #f1f1f1;
   }
   .btn-small {
-    min-height: 40px;
-    padding: 0.5em 1.05em;
-    font-size: var(--step--1);
+    min-height: 38px;
+    padding: 0.5em 1em;
+    font-size: 0.75rem;
+  }
+  .btn-ink {
+    --btn-bg: var(--ink);
+    --btn-fg: var(--on-ink);
+    --btn-border: var(--ink);
+  }
+  .btn-ink:hover {
+    --btn-bg: var(--red);
+    --btn-border: var(--red);
+    --btn-fg: #fff;
   }
 
   .link-arrow {
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
-    font-weight: 600;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     text-decoration: none;
     color: var(--accent);
   }
@@ -395,9 +435,7 @@
       box-shadow 0.25s var(--ease);
   }
   .card-link:hover {
-    border-color: var(--border-strong);
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-m);
+    border-color: var(--ink);
   }
   /* Toute la carte est cliquable via le lien principal */
   .card-link .stretched::after {
