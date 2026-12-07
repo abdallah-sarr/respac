@@ -5,9 +5,9 @@ import ministereCulture from "../assets/partners/ministere-culture.jpg";
 
 /**
  * Partenaires du RESPAC, repris de l'ancien site (section « Partenaires »).
- * Sans logo officiel disponible, un partenaire s'affiche en vignette typographique : le drapeau de son État,
- * la mention « République du Sénégal » ou « République française », puis son nom (`short`).
- * Aucun logo n'est redessiné.
+ * Sans logo officiel disponible, un partenaire s'affiche en vignette : l'emblème de son État (armoiries du Sénégal,
+ * fichier « Coat of arms of Senegal » de Wikimedia Commons, repris du paquet npm coat-of-arms ; drapeau français), la mention « République du Sénégal » ou
+ * « République française », puis son nom (`short`). Aucun logo n'est redessiné.
  */
 export interface Partenaire {
   name: string;
