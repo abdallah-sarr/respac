@@ -5,7 +5,9 @@ import ministereCulture from "../assets/partners/ministere-culture.jpg";
 
 /**
  * Partenaires du RESPAC, repris de l'ancien site (section « Partenaires »).
- * Sans logo exploitable, un partenaire s'affiche sous forme de nom stylisé (`short`).
+ * Sans logo officiel disponible, un partenaire s'affiche en vignette typographique : le drapeau de son État,
+ * la mention « République du Sénégal » ou « République française », puis son nom (`short`).
+ * Aucun logo n'est redessiné.
  */
 export interface Partenaire {
   name: string;
@@ -13,8 +15,8 @@ export interface Partenaire {
   role?: string;
   logo?: ImageMetadata;
   website?: string;
-  /** Institution sénégalaise : la vignette porte le liseré aux couleurs du drapeau. */
-  senegal?: boolean;
+  /** Institution publique : la vignette sans logo porte le drapeau et le nom de l'État. */
+  country?: "senegal" | "france";
   ref?: { label: string; href: string };
 }
 
@@ -22,7 +24,7 @@ export const partenaires: Partenaire[] = [
   {
     name: "Ministère de la Culture, de l’Artisanat et du Tourisme",
     short: "Culture",
-    senegal: true,
+    country: "senegal",
     // Logo repris de l'en-tête du site du ministère (mcat.gouv.sn)
     logo: ministereCulture,
     website: "https://mcat.gouv.sn/",
@@ -31,15 +33,15 @@ export const partenaires: Partenaire[] = [
   },
   {
     name: "Direction de la Cinématographie",
-    short: "Cinématographie",
-    senegal: true,
+    short: "Direction de la Cinématographie",
+    country: "senegal",
     role: "Administration du cinéma : supervise le registre public de la cinématographie et siège au comité de gestion du Fonds.",
     ref: { label: "Décret n° 2004-733", href: "/textes-juridiques/decret-2004-733-registre-public" },
   },
   {
     name: "Direction des Arts",
-    short: "Arts",
-    senegal: true,
+    short: "Direction des Arts",
+    country: "senegal",
     role: "Direction du ministère de la Culture chargée des arts.",
   },
   {
@@ -50,7 +52,8 @@ export const partenaires: Partenaire[] = [
   },
   {
     name: "Ambassade de France au Sénégal",
-    short: "Ambassade de France",
+    short: "Ambassade de France au Sénégal",
+    country: "france",
     role: "Représentation diplomatique de la France au Sénégal.",
     website: "https://sn.ambafrance.org/",
   },
@@ -63,6 +66,6 @@ export const partenaires: Partenaire[] = [
   },
   {
     name: "Confédération internationale des producteurs audiovisuels",
-    short: "Producteurs audiovisuels",
+    short: "Confédération internationale des producteurs audiovisuels",
   },
 ];
