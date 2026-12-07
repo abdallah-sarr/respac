@@ -10,6 +10,7 @@
 :root {
   color-scheme: light dark;
 
+  /* Rouge RESPAC, repris de l’ancien site (--color-primary / --color-primary-dark) */
   --red: #e50914;
   --red-strong: #b20710;
   --flag-green: #00853f;
